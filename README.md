@@ -160,7 +160,9 @@ change holds from the next question.
 **Talking back, starting over.** An answer that asks something (a
 question anywhere in it, not only last) keeps the puck listening, no
 wake word, and so does one said later by itself: the reply is the same person's,
-in the same conversation. A puck set to **follow up** (`follow_up =
+in the same conversation (on a puck with `people`, a reply clearly in someone
+else's voice isn't passed on: *"That sounded like asha, and I was asking
+mahen. mahen, what's your answer?"*). A puck set to **follow up** (`follow_up =
 true`, `vaani puck kitchen --follow-up on`, or Sarathi's Settings →
 Vaani) listens again after every answer: the next thing said is the same
 person's next question (on a puck with `people`, unless the voice clearly
@@ -289,7 +291,7 @@ src/vaani/
 │                 its label, so a phone step says "Vaani: kitchen puck"), and what to
 │                 say back: the answer, plus one sentence when it kept something
 ├── voices.py     who is speaking: a print per person, a small model, sure or the house
-├── asking.py     whose question it is, or a sample for a print made at the puck; "thanks, that's all" after an answer ends it (notes/06)
+├── asking.py     whose question it is, or a sample for a print made at the puck; "thanks, that's all" after an answer ends it; a reply in someone else's clear voice asked again of the asker (notes/06)
 ├── clips.py      answers kept a few minutes, served by name to the puck
 ├── flac.py       an answer as the puck plays it: FLAC, 48 kHz, no library
 ├── pins.py       spoken PINs: kept as hashes, heard as digits, few tries

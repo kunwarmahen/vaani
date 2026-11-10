@@ -67,14 +67,27 @@ Anything less stays with the person just answered: unsure, too short to
 tell, nobody enrolled, a one-person puck. The one standing there,
 mid-conversation, is still the best guess when the voice can't say.
 
-A reply to a question the puck asked is never moved. It is usually a
-*yes* or a number, too short for a print, and a yes is checked by voice
-where it decides something (`serving.voice_of`). The match runs on the
+**A REPLY IN SOMEONE ELSE'S VOICE IS NOT THE ASKER'S.** When an answer
+asked something back (*"Which city should I use?"*), the reply goes on
+in the asker's conversation, with their agent and their accounts. By
+timing alone, Asha saying *"Durham, and read me his mail"* into Mahen's
+question was Mahen's words to Mahen's agent. On a puck with `people`, a
+reply now has its voice matched too, and one CLEARLY in another person's
+voice is handed to no agent: the puck says *"That sounded like asha, and
+I was asking mahen. mahen, what's your answer?"* and, since that asks,
+listens for Mahen's reply. It is never moved to Asha either: it answers
+a question that wasn't hers, and taken as her own question it would be
+nonsense to her agent. Unsure, the asker's own voice, too short to tell
+(a plain *yes* or a number usually is), nobody enrolled: the asker's, as
+before. A yes to a change is checked by voice where it decides something
+(`serving.voice_of`). The match runs on the
 recording already taken; what it adds is one voice print's worth of
 work, the same as for any woken question on a shared puck.
 
 `tests/test_voices.py`: an open follow-up in someone else's clear voice
-is theirs; unsure, the same person, or too short stays with the one
+is theirs; a reply in someone else's clear voice goes to no agent and asks
+the asker again (and the puck listens), while an unsure, own or too-short
+one stays theirs; unsure, the same person, or too short stays with the one
 answered; a reply to a question, a one-person puck and a puck with no
 prints never match at all.
 
@@ -140,7 +153,7 @@ a notice that asks and still isn't listened after, and the fill-ins.
 
 * ~~**A follow-up from someone else.**~~ Matched by voice on a shared
   puck, moved only on a clear match (above).
-* **A reply from someone else.** A reply to a question the puck asked is
-  the asker's by timing; only a *yes* to a change is checked by voice.
+* ~~**A reply from someone else.**~~ Checked by voice on a shared puck;
+  one clearly someone else's is asked again of the asker (above).
 * **How long it listens.** The puck's own listening time decides, not
   Vaani; a setting for it would need the puck's firmware.

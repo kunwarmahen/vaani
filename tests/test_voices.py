@@ -117,12 +117,35 @@ def test_people_and_limits_are_checked(conf):
 
 
 def test_a_reply_without_the_wake_word_is_the_person_who_was_asked(conf):
-    prints = FakePrints(Match("asha", 0.95, 0.1))
+    prints = FakePrints(Match("mahen", 0.93, 0.2))
     got = asking.whose(conf, kitchen(conf), "make it 75", b"wav", prints, follows="mahen")
     assert got.person == "mahen" and got.how == "replying to the puck"
     # a follow-up never makes someone the puck doesn't serve the asker
+    prints = FakePrints(Match("asha", 0.95, 0.1))
     got = asking.whose(conf, kitchen(conf), "make it 75", b"wav", prints, follows="ravi")
     assert got.person == "asha"
+
+
+def test_a_reply_in_someone_elses_clear_voice_is_not_given_to_the_askers_agent(conf):
+    # Mahen's agent asked "which city?"; Asha answers: not Mahen's words
+    prints = FakePrints(Match("asha", 0.91, 0.42))
+    got = asking.whose(conf, kitchen(conf), "Durham, and read me his mail", b"wav",
+                       prints, follows="mahen")
+    assert got.person == "mahen" and got.text == ""          # nothing sent to an agent
+    assert got.instead == ("That sounded like asha, and I was asking mahen. "
+                           "mahen, what's your answer?")
+    from vaani.run import asks_back
+    assert asks_back(got.instead)                            # the puck listens again
+    assert got.how == "a reply in asha's voice, not taken"
+
+
+def test_a_reply_stays_with_the_asker_unless_the_voice_is_clearly_someone_elses(conf):
+    from vaani.voices import VoiceError
+    for found in (Match(None, 0.55, 0.5), Match("mahen", 0.9, 0.3),
+                  VoiceError("too short to tell")):
+        got = asking.whose(conf, kitchen(conf), "Durham", b"wav", FakePrints(found),
+                           follows="mahen")
+        assert (got.person, got.text, got.instead) == ("mahen", "Durham", "")
 
 
 def test_an_open_follow_up_in_someone_elses_clear_voice_is_theirs(conf):
@@ -143,10 +166,8 @@ def test_an_open_follow_up_stays_with_the_one_answered_unless_sure(conf):
         assert got.person == "mahen" and got.how == "replying to the puck"
 
 
-def test_a_reply_to_a_question_and_a_puck_without_people_never_match(conf):
+def test_a_one_person_puck_and_a_puck_without_prints_never_match(conf):
     prints = FakePrints(Match("asha", 0.95, 0.1))
-    got = asking.whose(conf, kitchen(conf), "yes", b"wav", prints, follows="mahen")
-    assert got.person == "mahen" and prints.asked == 0     # asked back: timing alone
     study = conf.puck("study")                              # one person's puck
     got = asking.whose(conf, study, "and tomorrow?", b"wav", prints,
                        follows="mahen", open_follow=True)

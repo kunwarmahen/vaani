@@ -153,8 +153,8 @@ async def serve(conf: Config) -> int:
                                         said.follows, said.open_follow)
         said.person, said.how = asked.person, asked.how
         said.tell()                    # whose it is, on the page before the answer
-        if asked.sample:
-            return asked.sample
+        if asked.sample or asked.instead:
+            return asked.sample or asked.instead
         new = asking.starts_over(asked.text)
         job = asyncio.ensure_future(asyncio.to_thread(
             dvara.ask, "/new" if new else asked.text, person=asked.person,

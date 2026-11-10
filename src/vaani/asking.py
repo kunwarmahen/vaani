@@ -34,6 +34,8 @@ SAMPLE_MORE = "Got it. {left} more: say the wake word, then any sentence."
 SAMPLE_DONE = "Thanks. I know {person}'s voice now."
 ENROLLING = "enrolling.json"
 STARTED_OVER = "Starting fresh. What would you like to ask?"
+#: A reply to the asker's question, in someone else's clear voice.
+NOT_THEIRS = "That sounded like {other}, and I was asking {asker}. {asker}, what's your answer?"
 
 #: The whole of what was said, give or take "please": a new conversation.
 #: Only the whole: "tell me about the new conversation with Ravi" is a question.
@@ -88,6 +90,7 @@ class Asked:
     before: str = ""            # said before the answer ("I'm not sure who's asking")
     sample: str = ""            # a sample was taken instead: what to say back
     how: str = ""               # why it is this person, in a few words
+    instead: str = ""           # not asked of any agent: what to say back instead
 
 
 def enrolling_file() -> Path:
@@ -128,13 +131,27 @@ def whose(conf: Config, puck: Puck, text: str, wav: bytes, prints: Prints,
     question, and a CLEAR match to someone else makes it theirs. Anything
     less -- unsure, too short to tell, nobody enrolled -- stays with the
     person just answered, as before: the one standing there, mid-
-    conversation. A reply to a question the puck asked is never moved: a
-    yes is checked where it decides something (serving.voice_of)."""
+    conversation.
+
+    A REPLY IN SOMEONE ELSE'S VOICE IS NOT THE ASKER'S. When the answer
+    asked something back ("Which city?"), the reply goes on in the asker's
+    conversation, with their agent and their accounts. On a shared puck,
+    one CLEARLY in another person's voice is never handed to the asker's
+    agent as theirs: the puck says whose it sounded like and asks the
+    asker again (``instead``), listening for their reply. It is never
+    moved to the other person either: it answers a question that wasn't
+    theirs. Unsure, too short, nobody enrolled: the asker's, as before. A
+    yes to a change is checked where it decides something
+    (serving.voice_of)."""
     if follows and (follows == puck.person or follows in puck.people):
-        if open_follow and puck.people and prints.known():
+        if puck.people and prints.known():
             other = _someone_else(conf, puck, wav, prints, follows)
-            if other is not None:
+            if other is not None and open_follow:
                 return Asked(other.person, text, how=other.how)
+            if other is not None:
+                return Asked(follows, "", how=f"a reply in {other.person}'s voice, not "
+                                               "taken", instead=NOT_THEIRS.format(
+                                                   other=other.person, asker=follows))
         return Asked(follows, text, how="replying to the puck")
     note = _enrolling(puck.name)
     if note is not None:
@@ -155,12 +172,13 @@ def whose(conf: Config, puck: Puck, text: str, wav: bytes, prints: Prints,
 
 def _someone_else(conf: Config, puck: Puck, wav: bytes, prints: Prints,
                   follows: str) -> Asked | None:
-    """A follow-up clearly in another of this puck's people's voice, or None."""
+    """A follow-up or a reply clearly in another of this puck's people's
+    voice, or None."""
     try:
         found = prints.match(wav, puck.people, threshold=conf.threshold, margin=conf.margin)
     except VoiceError:
         return None                    # too short to tell: the one just answered
-    log.info("%s: follow-up in the voice of %s (%.2f, next %.2f)", puck.name,
+    log.info("%s: a follow-up or reply in the voice of %s (%.2f, next %.2f)", puck.name,
              found.person or "nobody sure", found.score, found.runner_up)
     if found.person is None or found.person == follows:
         return None
