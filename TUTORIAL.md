@@ -367,6 +367,14 @@ works. `uv run vaani voices list` shows whose voices it knows;
 If it often isn't sure about someone, teach them again (more samples
 help), or lower `threshold` under `[voices]` a little (0.6 to 0.5).
 
+**Someone else answering.** When the puck asks you something back
+(*"Which city should I use?"*) and Asha answers instead, it doesn't take
+her words as yours: you should hear *"That sounded like asha, and I was
+asking owner. owner, what's your answer?"*, and it listens for you. A
+plain *yes* or a number is too short to tell voices apart, so that is
+still taken as yours; a *yes* to a change is checked by voice where it
+matters.
+
 ## What it doesn't do yet
 
 * **Real family voices are untried.** The numbers so far come from
