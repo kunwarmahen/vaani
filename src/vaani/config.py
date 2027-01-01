@@ -333,7 +333,7 @@ def with_puck(text: str, name: str, changes: dict[str, str | int | list[str]]) -
     start, end = block
     for key, value in changes.items():
         if key not in ("person", "agent", "agents", "people", "fresh_after", "wake_word",
-                       "follow_up", "language"):
+                       "follow_up", "language", "host"):
             raise ConfigError(f"a puck's {key} isn't changed here")
         table = (", ".join(f'{k} = "{v}"' for k, v in value.items())
                  if isinstance(value, dict) else "")

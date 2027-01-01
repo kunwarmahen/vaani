@@ -348,6 +348,18 @@ async def serve(conf: Config) -> int:
         else:
             book.add(record(puck, woke, said, False))
 
+    def moved(name: str, host: str) -> None:
+        """A puck found at another address: written down, so the next start
+        (and `vaani check`) goes straight there."""
+        where = settings.path()
+        try:
+            before = where.read_text()
+            after = settings.with_puck(before, name, {"host": host})
+            where.with_name(where.name + ".bak").write_text(before)
+            where.write_text(after)
+        except (ConfigError, OSError) as exc:
+            log.warning("%s: couldn't write its new address into %s: %s", name, where, exc)
+
     async def freshen() -> None:
         """Once a minute: a wake word changed in vaani.toml is given to its
         puck (and kept for when it next connects), and each person's
@@ -387,7 +399,7 @@ async def serve(conf: Config) -> int:
     satellites += [Satellite(p, hear=lambda wav, p=p: hear(wav, p), answer=answer,
                              speak=speak, told=told, done=done,
                              begun=begun, noted=write, seconds_of=clips.seconds,
-                             follow_up=lambda p=p: fresh(p)[1].follow_up)
+                             follow_up=lambda p=p: fresh(p)[1].follow_up, moved=moved)
                    for p in conf.pucks]
     try:
         await asyncio.gather(freshen(), *(s.keep() for s in satellites))

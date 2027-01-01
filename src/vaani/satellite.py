@@ -30,7 +30,8 @@ Home Assistant still has the old one.
 
 KEPT UP. Wi-Fi drops and pucks restart. The connection is tried again
 every few seconds for as long as Vaani runs, and each try is one line
-in its log, never a crash.
+in its log, never a crash. One that stays out of reach a minute is
+looked for at the other addresses (``finding.py``): routers move them.
 """
 
 from __future__ import annotations
@@ -42,6 +43,7 @@ import os
 import secrets
 import time
 from collections.abc import Awaitable, Callable
+from dataclasses import replace
 from pathlib import Path
 
 from aioesphomeapi import (
@@ -52,7 +54,8 @@ from aioesphomeapi import (
     VoiceAssistantAudioSettings,
 )
 
-from vaani.config import Puck
+from vaani import finding
+from vaani.config import ConfigError, Puck
 from vaani.run import Run, Said
 
 log = logging.getLogger("vaani")
@@ -77,12 +80,17 @@ class Satellite:
                  begun: Callable[[str, str, Said], None] = lambda _p, _w, _s: None,
                  noted: Callable[[], None] = lambda: None,
                  seconds_of: Callable[[str], float] = lambda _url: 0.0,
-                 follow_up: Callable[[], bool] = lambda: False) -> None:
+                 follow_up: Callable[[], bool] = lambda: False,
+                 moved: Callable[[str, str], None] = lambda _name, _host: None) -> None:
         self.seconds_of = seconds_of
         #: whether the puck listens after every answer, asked at each run so
         #: a change in vaani.toml holds from the next question
         self.follow_up = follow_up
         self.puck = puck
+        #: told (name, address) when the puck is found somewhere else
+        self.moved = moved
+        #: when it is next looked for, while it's out of reach; None: it isn't
+        self._look_at: float | None = None
         self.noted = noted
         #: {"offers": [names], "on": [names]}: the puck's wake words, as it says
         self.wakes: dict[str, list[str]] = {}
@@ -118,7 +126,31 @@ class Satellite:
                 self._cannot(str(exc).rsplit(": ", 1)[-1])
             finally:
                 self.connected.clear()
-            await asyncio.sleep(RETRY)
+            if not await self._looked():
+                await asyncio.sleep(RETRY)
+
+    async def _looked(self) -> bool:
+        """Out of reach for a while: looked for nearby. True when it was
+        found at another address, which is the one tried next."""
+        now = time.monotonic()
+        if self._look_at is None:
+            self._look_at = now + finding.LOOK_AFTER
+        if now < self._look_at:
+            return False
+        self._look_at = now + finding.LOOK_EVERY
+        try:
+            host = await finding.find(self.puck)
+        except ConfigError as exc:     # its key file, said and gone past
+            log.warning("%s", exc)
+            return False
+        if not host:
+            log.info("%s: looked for it near %s; not there", self.puck.name, self.puck.host)
+            return False
+        log.warning("%s: it moved from %s to %s (it took its key there)", self.puck.name,
+                    self.puck.host, host)
+        self.puck = replace(self.puck, host=host)
+        self.moved(self.puck.name, host)
+        return True
 
     def _cannot(self, why: str) -> None:
         log.warning("%s: can't reach it at %s: %s", self.puck.name, self.puck.host, why)
@@ -157,6 +189,7 @@ class Satellite:
         client.subscribe_voice_assistant(handle_start=self._start, handle_stop=self._stop,
                                          handle_audio=self._audio)
         self.client = client
+        self._look_at = None
         self.connected.set()
         await self.wake(self.puck.wake_word)
         self.told(self.puck.name, "")

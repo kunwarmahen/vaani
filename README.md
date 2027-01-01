@@ -311,7 +311,7 @@ src/vaani/
 ## Tests
 
 ```
-uv run pytest -q        # 88 passed
+uv run pytest -q        # 94 passed
 ```
 
 ## License

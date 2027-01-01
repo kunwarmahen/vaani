@@ -254,6 +254,7 @@ conversation with Ravi"* is a question like any other.
 |---|---|---|
 | The ring lights, then nothing, and the log says nothing | Home Assistant still holds the puck | Step 5 |
 | `vaani status` says *not listening: …* (Sarathi's Check: *the kitchen puck isn't listening*) | Vaani is running but can't hold the puck; the reason is on the line | the reason says which: the address, the key, or Home Assistant |
+| The log says *it moved from … to …* | Your router gave the puck another address. After a minute out of reach, Vaani tried the addresses nearby with the puck's key and found it | nothing: the new address is in `vaani.toml` |
 | *"Sorry, I couldn't reach your agent just now."* | Dvara isn't running, or the token is wrong | `vaani ask "hi"` says which |
 | *"Sorry, I couldn't make out any words."* | Whisper heard nothing, or isn't running | `vaani hear q.wav` |
 | Vaani's page shows your English written in another script (Urdu, Telugu…), and the answer comes back in it | Whisper was left to guess the language | set the puck's language: **Language it hears** in Sarathi's Settings → Vaani, or `vaani puck kitchen --language en` |
