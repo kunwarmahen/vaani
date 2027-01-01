@@ -6,255 +6,176 @@
 <meta name="referrer" content="no-referrer">
 <title>Vaani</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#fffef9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12162b" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="house.css">
 <style>
-/* Vaani's page. One accent (indigo, the puck's ring: listening, the main
-   button) on the family's paper; green for a step done, red for the one
-   that stopped. No fonts are fetched. Light and dark are the same tokens
-   swapped. */
-:root {
-  color-scheme: light;
-  --paper: #f4f3f6; --sheet: #fcfbfd; --sunk: #e9e7ee; --line: #d9d6e0;
-  --ink: #1d1b22; --ink-2: #4f4b5a; --ink-3: #726d7d;
-  --ring: #5a4bb0; --ring-ink: #ffffff; --ring-soft: rgba(90, 75, 176, .11);
-  --ok: #2c7a52; --bad: #b3261e; --wait: #8a5a00;
-  --focus: rgba(90, 75, 176, .45);
-  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans",
-          "Helvetica Neue", Arial, sans-serif;
-  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  --deva: "Noto Sans Devanagari", "Noto Serif Devanagari", "Mangal",
-          "Kohinoor Devanagari", system-ui, sans-serif;
-  --measure: 860px;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --paper: #131217; --sheet: #19181e; --sunk: #222028; --line: #302d38;
-    --ink: #e9e7ee; --ink-2: #b1acbd; --ink-3: #8b8697;
-    --ring: #a597f0; --ring-ink: #15121f; --ring-soft: rgba(165, 151, 240, .14);
-    --ok: #5cc28c; --bad: #f07b6f; --wait: #e3b04f;
-    --focus: rgba(165, 151, 240, .5);
-  }
-}
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --paper: #131217; --sheet: #19181e; --sunk: #222028; --line: #302d38;
-  --ink: #e9e7ee; --ink-2: #b1acbd; --ink-3: #8b8697;
-  --ring: #a597f0; --ring-ink: #15121f; --ring-soft: rgba(165, 151, 240, .14);
-  --ok: #5cc28c; --bad: #f07b6f; --wait: #e3b04f;
-  --focus: rgba(165, 151, 240, .5);
-}
-* { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.5 var(--sans); }
-.wrap { max-width: var(--measure); margin: 0 auto; padding: 28px 16px 64px; }
-button, input, select { font: inherit; color: inherit; }
-:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
-code { font-family: var(--mono); font-size: 13px; }
-[hidden] { display: none !important; }
+/* What only Vaani's page has; its colours, fonts and menu are house.css. */
+body:not([data-view="talks"]) #view-talks, body:not([data-view="questions"]) #view-questions,
+body:not([data-view="pucks"]) #view-pucks, body:not([data-view="people"]) #view-people { display: none; }
+code { background: var(--sunk); padding: 2px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+.about { margin: 0 0 18px; color: var(--ink-2); max-width: 74ch; }
+.empty { color: var(--ink-3); margin: 0; }
+.err { color: var(--clay); }
+.note .btn { margin-left: 10px; }
+#learning { background: var(--haldi-soft); color: var(--ink); }
 
-header { display: flex; align-items: flex-end; gap: 18px; flex-wrap: wrap; margin-bottom: 22px; }
-.mark { font-family: var(--deva); font-size: 52px; line-height: .9; font-weight: 600; }
-.mark .logo { width: .9em; height: .9em; border-radius: 22%; vertical-align: -.06em; margin-right: .22em; }
-.mark small { display: block; font: 14px/1.4 var(--sans); color: var(--ink-3); margin-top: 10px; }
-.state-line { margin-left: auto; text-align: right; color: var(--ink-2); font-size: 14px;
-              max-width: 52ch; }
-.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px;
-       vertical-align: 1px; background: var(--ink-3); }
-.dot.on { background: var(--ok); box-shadow: 0 0 0 4px rgba(44, 122, 82, .15); }
-.dot.off { background: var(--bad); }
+/* -- steps hang from the line, and the longer one took the further it hangs --- */
+.steps { display: flex; gap: 0 10px; min-width: 0; }
+.step { flex: 1 1 0; min-width: 0; max-width: 128px; font-size: 14.5px; line-height: 1.3; }
+.step i { display: block; height: 47px; }
+.step i::before { content: ""; display: block; width: 9px; height: var(--h, 13px); border-radius: 0 0 5px 5px;
+  background: var(--ok); }
+.step b { display: block; font-weight: 600; }
+.step span { display: block; color: var(--ink-3); overflow-wrap: anywhere; }
+.step.bad i::before { background: var(--clay); } .step.bad b { color: var(--clay); }
+.step.odd i::before { background: var(--haldi); box-shadow: inset 0 0 0 1.5px var(--accent-ink); }
+.step.now i::before { background: var(--accent); animation: now 1.2s ease-in-out infinite; }
+.step.now b { color: var(--accent-ink); }
+@keyframes now { 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .step.now i::before { animation: none; } }
 
-h2 { font-size: 19px; font-weight: 650; margin: 30px 0 10px; }
-.lede { color: var(--ink-2); margin: 0 0 12px; font-size: 14px; }
-.empty { color: var(--ink-3); }
-.note { border-radius: 10px; padding: 12px 14px; margin: 10px 0; background: var(--ring-soft); }
-.note.bad { background: rgba(179, 38, 30, .1); color: var(--bad); }
-.note.wait { background: rgba(138, 90, 0, .1); }
+.item { border-top: 2px solid var(--line); padding: 14px 0 16px; display: grid; gap: 4px 30px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: start; }
+.item:last-child { border-bottom: 2px solid var(--line); }
+.item > * { min-width: 0; overflow-wrap: anywhere; }
+.item > .steps, .item > .marks { margin-top: -14px; }
+.item .name { font: 700 23px/1.2 var(--title); font-variant-numeric: lining-nums; }
+.item p { margin: 3px 0 0; }
+.item .asked { font-size: 17px; font-weight: 600; line-height: 1.35; }
+.item .said-back { color: var(--ink-2); display: -webkit-box; -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3; overflow: hidden; }
+.item .meta { margin-top: 4px; }
 
-.pucks { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
-.puck { background: var(--sheet); border: 1px solid var(--line); border-radius: 12px;
-        padding: 14px 16px; }
-.puck .name { font-weight: 650; font-size: 16px; }
-.puck .what { color: var(--ink-2); font-size: 14px; margin-top: 4px; overflow-wrap: anywhere; }
-.puck .why { color: var(--bad); font-size: 14px; margin-top: 4px; overflow-wrap: anywhere; }
+/* -- a puck: its last questions hang from its line ----------------------------- */
+.marks { display: flex; gap: 5px; height: 38px; overflow: hidden; }
+.mark { flex: none; width: 9px; height: 28px; border-radius: 0 0 5px 5px; background: var(--ok); }
+.mark.bad { height: 36px; background: var(--clay); }
+.mark.odd { height: 15px; background: var(--haldi); box-shadow: inset 0 0 0 1.5px var(--accent-ink); }
+.mark.now { background: var(--accent); }
+.mark.todo { background: none; box-shadow: inset 0 0 0 1.5px var(--ink-3); height: 20px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 16px 0 0; padding: 0; list-style: none; }
+.legend li { display: flex; gap: 8px; }
+.legend .mark { max-height: 22px; }
+.foot { margin: 22px 0 0; }
 
-.runs { list-style: none; margin: 0; padding: 0; }
-.run { border-top: 1px solid var(--line); padding: 12px 0; overflow-wrap: anywhere; }
-.run:last-child { border-bottom: 1px solid var(--line); }
-.run .top { display: flex; gap: 10px; align-items: baseline; }
-.run .puckname { font-weight: 650; }
-.run .when { margin-left: auto; color: var(--ink-3); font-size: 13px;
-             font-variant-numeric: tabular-nums; white-space: nowrap; }
-.run .heard { font-size: 16px; margin: 2px 0; }
-.run .answer { color: var(--ink-2); }
-.run .error { color: var(--bad); }
-.steps { display: flex; flex-wrap: wrap; gap: 4px 0; margin-top: 6px; font-size: 12.5px; }
-.step { padding: 1px 8px; border-radius: 999px; background: rgba(44, 122, 82, .1); color: var(--ok); }
-.step.bad { background: rgba(179, 38, 30, .12); color: var(--bad); font-weight: 600; }
-.step.now { background: var(--ring-soft); color: var(--ring); font-weight: 600;
-            animation: now 1.2s ease-in-out infinite; }
-@keyframes now { 50% { opacity: .55; } }
-@media (prefers-reduced-motion: reduce) { .step.now { animation: none; } }
-.run.live { border-left: 3px solid var(--ring); padding-left: 10px; }
-.step small { color: var(--ink-3); font-size: 12px; }
-.arrow { color: var(--ink-3); padding: 1px 4px; }
-
-.voices { background: var(--sheet); border: 1px solid var(--line); border-radius: 12px;
-          padding: 14px 16px; }
-.voice { display: flex; gap: 10px; align-items: baseline; padding: 6px 0;
-         border-bottom: 1px dashed var(--line); }
-.voice .who { font-weight: 600; }
-.voice .meta { color: var(--ink-3); font-size: 13px; }
-.voice button { margin-left: auto; }
-form.learn { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-top: 12px; }
-form.learn label { display: grid; gap: 3px; font-size: 13px; color: var(--ink-2); }
-form.learn select { border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px;
-                    background: var(--paper); min-width: 9em; }
-.btn { border: 1px solid var(--line); background: var(--sheet); border-radius: 8px;
-       padding: 6px 12px; cursor: pointer; }
-.btn:hover { border-color: var(--ink-3); }
-.btn.main { background: var(--ring); border-color: var(--ring); color: var(--ring-ink);
-            font-weight: 600; }
-.btn.link { border: 0; background: none; padding: 2px 6px; color: var(--ink-2); }
-.btn.link:hover { color: var(--bad); text-decoration: underline; }
-.btn[disabled] { opacity: .5; cursor: default; }
-.said { min-height: 1.5em; font-size: 14px; color: var(--ink-2); margin-top: 8px; }
-.said.bad { color: var(--bad); }
-footer { margin-top: 36px; color: var(--ink-3); font-size: 13px; }
-
-/* Two tabs: the pucks' conversations, read as a chat, and setting them up. */
-.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: 0 0 18px; }
-.tab { font: inherit; font-size: 15px; color: var(--ink-2); background: none; border: 0;
-       border-bottom: 2px solid transparent; padding: 8px 12px; cursor: pointer; }
-.tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ring); font-weight: 650; }
-.talks { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 16px;
-         min-height: 60vh; }
-.talk-list { display: grid; gap: 4px; align-content: start; }
-.talk-row { font: inherit; text-align: left; background: none; border: 1px solid transparent;
-            border-radius: 10px; padding: 8px 10px; cursor: pointer; color: var(--ink);
-            display: grid; gap: 1px; }
+/* -- conversations: the list, and the one picked -------------------------------- */
+.talks { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 36px; align-items: start; }
+#talk-list { border-bottom: 2px solid var(--line); }
+.talk-row { display: block; width: 100%; text-align: left; border: 0; border-top: 2px solid var(--line);
+  background: none; padding: 11px 12px; cursor: pointer; }
 .talk-row:hover { background: var(--sunk); }
-.talk-row[aria-current="true"] { background: var(--ring-soft); border-color: var(--ring-soft); }
-.talk-row .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.talk-row .m { font-size: 12.5px; color: var(--ink-3); }
-.talk { background: var(--sheet); border: 1px solid var(--line); border-radius: 14px;
-        padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-.talk-head { display: grid; gap: 2px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
-.talk-head b { font-size: 17px; }
-.talk-head span { color: var(--ink-3); font-size: 13px; }
-.said-line { display: flex; flex-direction: column; gap: 4px; }
-.said-line .who { font-size: 12px; color: var(--ink-3); }
-.said-line.you { align-items: flex-end; }
-.said-line.you .words { background: var(--ring-soft); padding: 8px 13px;
-                        border-radius: 16px 16px 4px 16px; max-width: 85%; overflow-wrap: anywhere; }
-.said-line.agent .words { overflow-wrap: anywhere; white-space: pre-wrap; line-height: 1.55; }
-.said-line.agent .words.bad { color: var(--bad); }
-.said-line details summary { font-size: 12px; color: var(--ink-3); cursor: pointer; }
-.said-line details .steps { margin-top: 4px; }
-.talk-foot { color: var(--ink-3); font-size: 13px; border-top: 1px solid var(--line); padding-top: 10px; }
-.back-all { display: none; }
-.btn.link.back-all:hover { color: var(--ring); }
-@media (max-width: 700px) {
-  .talks { grid-template-columns: 1fr; }
-  .talks.reading .talk-list { display: none; }
-  .talks:not(.reading) .talk { display: none; }
-  .back-all { display: inline-block; justify-self: start; }
-}
-@media (max-width: 560px) {
-  .state-line { margin-left: 0; text-align: left; }
-  .mark { font-size: 44px; }
+.talk-row:focus-visible { outline-offset: -3px; }
+.talk-row[aria-current="true"] { background: var(--accent-soft); border-top-color: var(--accent); }
+.talk-row b { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.talk-row .meta { display: block; }
+#talk { max-width: 760px; }
+#talk h2 { overflow-wrap: anywhere; }
+#talk > .meta { margin: 4px 0 20px; }
+.q { width: fit-content; max-width: 85%; margin: 26px 0 0 auto; padding: 10px 16px;
+  border-radius: 16px 16px 4px 16px; background: var(--accent-soft); overflow-wrap: anywhere; }
+.q-when { text-align: right; margin: 4px 0 0; }
+.a { margin: 12px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 68ch; }
+#talk details { margin-top: 4px; }
+#talk summary { cursor: pointer; color: var(--accent-ink); font-size: 14.5px; min-height: 32px;
+  width: fit-content; padding: 5px 0; }
+#talk details .steps { border-top: 2px solid var(--line); margin: 4px 0 12px; }
+.talk-foot { border-top: 1px solid var(--line); margin: 28px 0 0; padding-top: 12px; }
+.talks:has(> [hidden]) { display: block; }
+.back { display: none; }
+
+/* -- a person: their voice and their PIN ---------------------------------------- */
+#all-people .item { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1.3fr); }
+.owns b { font-weight: 600; }
+.owns .ops { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+.owns .btn.link { margin-left: -8px; }
+.owns .btn + .btn.link { margin-left: 0; }
+.owns select, .pin-form input { min-height: 42px; padding: 6px 10px; border: 1px solid var(--line);
+  border-radius: 8px; background: var(--sheet); }
+.voice-marks { height: 34px; margin-top: -14px; }
+.pin-form { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 12px; align-items: end;
+  margin-top: 12px; padding: 16px 18px; border-radius: 12px; background: var(--sunk); }
+.pin-form label { display: grid; gap: 4px; font-size: 15px; font-weight: 600; }
+.pin-form p { flex-basis: 100%; margin: 0; color: var(--ink-2); }
+
+@media (max-width: 760px) {
+  .item, #all-people .item { grid-template-columns: minmax(0, 1fr); }
+  .item > .steps, .item > .marks { order: -1; }
+  .item > .steps { gap: 0 6px; }
+  .step { font-size: 13px; } .step i { height: 43px; }
+  .step .why { display: none; }
+  #all-people .voice-marks { order: 0; margin-top: 0; height: 0; display: none; }
+  .owns { margin-top: 8px; }
+  .talks { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .talks.reading #talk-list, .talks:not(.reading) #talk { display: none; }
+  .back { display: inline-block; margin: -10px 0 6px -8px; }
 }
 </style>
 </head>
-<body>
-<div class="wrap">
-  <header>
-    <div class="mark"><img class="logo" src="favicon.svg" alt="">वाणी<small>Vaani — the pucks you talk to, answered by your agents</small></div>
-    <div class="state-line" id="state-line">…</div>
+<body data-view="talks">
+<div class="app">
+<nav class="rail" id="rail" aria-label="The house" data-here="vaani" hidden></nav>
+<main class="pane"><div class="view">
+  <span class="word" lang="hi" aria-hidden="true">वाणी</span>
+  <header class="section-head">
+    <h1>Voice</h1>
+    <p class="lede" id="state-line">…</p>
   </header>
 
-  <div id="signin" class="note bad" hidden>This page needs its key. Open it from
-    Sarathi's <b>Your pages</b>, or with the address <code>vaani page</code> prints.</div>
-  <div id="problem" class="note bad" role="alert" hidden></div>
+  <p id="signin" class="note bad" hidden>This page needs its key. Open it from Sarathi's
+    House page, or with the address <code>vaani page</code> prints.</p>
+  <p id="problem" class="note bad" role="alert" hidden></p>
+  <p id="learning" class="note" role="status" hidden></p>
 
-  <main id="main" hidden>
-    <div class="tabs" role="tablist" aria-label="Vaani">
-      <button type="button" class="tab" role="tab" id="tab-talks" data-tab="talks" aria-controls="talks-view">Conversations</button>
-      <button type="button" class="tab" role="tab" id="tab-setup" data-tab="setup" aria-controls="setup-view">Setup</button>
+  <div id="main" hidden>
+  <div class="tabs" role="tablist" aria-label="What to see">
+    <button type="button" role="tab" data-view="talks" aria-controls="view-talks">Conversations</button>
+    <button type="button" role="tab" data-view="questions" aria-controls="view-questions">Step by step</button>
+    <button type="button" role="tab" data-view="pucks" aria-controls="view-pucks">Pucks</button>
+    <button type="button" role="tab" data-view="people" aria-controls="view-people">People</button>
+  </div>
+
+  <section id="view-talks" role="tabpanel" aria-label="Conversations">
+    <div class="talks" id="both">
+      <div id="talk-list"></div>
+      <div id="talk"></div>
     </div>
+  </section>
 
-    <section id="talks-view" role="tabpanel" aria-labelledby="tab-talks">
-      <p class="lede">What was asked at each puck and what your agents said back, one
-        conversation per puck per person, as it happened. To carry one on in writing,
-        open Sarathi's home page: it's in your list there, marked 🔊. Vaani keeps the last
-        fifty questions; Dvara keeps every conversation, in each person's own list.</p>
-      <div class="talks" id="talks">
-        <div class="talk-list" id="talk-list"></div>
-        <div class="talk" id="talk"></div>
-      </div>
-    </section>
+  <section id="view-questions" role="tabpanel" aria-label="Step by step">
+    <p class="about">The last fifty questions, newest first. The longer a step took, the further
+      it hangs, and a red one is where it stopped.</p>
+    <div id="all-questions"></div>
+  </section>
 
-    <div id="setup-view" role="tabpanel" aria-labelledby="tab-setup" hidden>
-    <section aria-labelledby="h-pucks">
-      <h2 id="h-pucks">Pucks</h2>
-      <div id="pucks" class="pucks"></div>
-      <div id="learning" class="note wait" role="status" hidden></div>
-    </section>
+  <section id="view-pucks" role="tabpanel" aria-label="Pucks">
+    <div id="all-pucks"></div>
+    <ul class="legend meta" id="legend" aria-label="What the marks mean" hidden>
+      <li><span class="mark"></span>Answered</li>
+      <li><span class="mark odd"></span>Nothing said</li>
+      <li><span class="mark bad"></span>Went wrong</li>
+      <li><span class="mark now"></span>Going on now</li></ul>
+    <p class="meta foot" id="foot"></p>
+  </section>
 
-    <section aria-labelledby="h-runs">
-      <h2 id="h-runs">Last questions</h2>
-      <p class="lede">Each question, step by step: what woke the puck, what Whisper heard,
-        whose question it was taken to be, how long your agent took, and whether the puck
-        came for the answer. A step that stopped is red. This page looks again every few
-        seconds.</p>
-      <ul id="runs" class="runs" aria-live="polite"></ul>
-    </section>
-
-    <section aria-labelledby="h-voices">
-      <h2 id="h-voices">Voices</h2>
-      <p class="lede">So a puck can tell who's asking. A voice is learned at the puck itself:
-        press <b>Learn their voice</b>, then that person says the wake word and any sentence
-        there, three times. Only a few numbers about the voice are kept, never the sound.
-        Which people a puck tells apart is a setting (with Sarathi: Settings → Vaani).</p>
-      <div class="voices">
-        <div id="voices"></div>
-        <form class="learn" id="learn">
-          <label>Whose <select id="learn-who"></select></label>
-          <label>At <select id="learn-at"></select></label>
-          <button class="btn main" type="submit">Learn their voice</button>
-        </form>
-        <div id="said" class="said" role="status"></div>
-      </div>
-    </section>
-    <section aria-labelledby="h-pins">
-      <h2 id="h-pins">PINs</h2>
-      <p class="lede">Some things your agent does need more than a yes: buying, sending,
-        or changing something after it read a web page or an email. At the puck, those
-        ask for the person's PIN, said one digit at a time. A PIN is kept only as a hash,
-        never the digits, and never goes to your agent. Two wrong tries and the question
-        goes to the phone; five wrong in an hour lock it at the puck for the hour.</p>
-      <div class="voices">
-        <div id="pins"></div>
-        <form class="learn" id="pin-form" autocomplete="off">
-          <label>Whose <select id="pin-who"></select></label>
-          <label>PIN <input id="pin-one" type="password" inputmode="numeric"
-            pattern="[0-9]{4,8}" minlength="4" maxlength="8" size="8" required></label>
-          <label>Again <input id="pin-two" type="password" inputmode="numeric"
-            pattern="[0-9]{4,8}" minlength="4" maxlength="8" size="8" required></label>
-          <button class="btn main" type="submit">Set PIN</button>
-        </form>
-        <div id="pin-said" class="said" role="status"></div>
-      </div>
-    </section>
-    </div>
-  </main>
-  <footer id="foot"></footer>
+  <section id="view-people" role="tabpanel" aria-label="People">
+    <p class="about">A voice tells the puck who is asking; only numbers about it are kept, never
+      the sound. A PIN is said at the puck, one digit at a time, before your agent buys or sends
+      something, or acts on what a web page or an email said.</p>
+    <p class="note" id="said" role="status" hidden></p>
+    <div id="all-people"></div>
+  </section>
+  </div>
+</div></main>
 </div>
+<script src="house.js"></script>
 <script>
 "use strict";
 // The key arrives after "#token=", is kept in this browser, and leaves the
 // address bar at once. Every value goes in as text, never as markup.
 const KEY = "vaani.page.token";
 const EVERY = 4000;
+const $ = (id) => document.getElementById(id);
 let token = "";
 try {
   const fresh = new URLSearchParams(location.hash.slice(1)).get("token");
@@ -266,14 +187,14 @@ try {
 } catch (_) {
   token = new URLSearchParams(location.hash.slice(1)).get("token") || "";
 }
-let formsDrawn = "";
 
 function h(spec, attrs, ...kids) {
   const [tag, ...classes] = spec.split(".");
   const el = document.createElement(tag || "div");
   if (classes.length) el.className = classes.join(" ");
   for (const [k, v] of Object.entries(attrs || {})) {
-    if (v !== undefined && v !== null && v !== false) el.setAttribute(k, v);
+    if (k === "on") el.addEventListener(tag === "form" ? "submit" : "click", v);
+    else if (v !== undefined && v !== null && v !== false) el.setAttribute(k, v);
   }
   for (const kid of kids.flat()) {
     if (kid === null || kid === undefined || kid === false) continue;
@@ -299,143 +220,140 @@ async function api(path, body) {
 function signedOut() {
   try { localStorage.removeItem(KEY); } catch (_) { /* private window */ }
   token = "";
-  document.getElementById("signin").hidden = false;
-  document.getElementById("main").hidden = true;
+  $("signin").hidden = false;
+  $("main").hidden = true;
+  $("state-line").textContent = "";
 }
 
+/* -- words ------------------------------------------------------------------ */
+
+const many = (n, one) => `${n} ${one}${n === 1 ? "" : "s"}`;
+const and = (names) => names.length < 2 ? names.join("")
+  : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+const sentence = (s) => { const t = String(s).trim(); return /[.!?]$/.test(t) ? t : `${t}.`; };
+const lasted = (s) => s < 90 ? `${s < 10 ? Math.round(s * 10) / 10 : Math.round(s)} s`
+  : `${Math.round(s / 60)} min`;
 const ago = (at) => {
   const s = Math.max(0, Math.round(Date.now() / 1000 - at));
-  if (s < 60) return `${s}s ago`;
+  if (s < 60) return "just now";
   if (s < 3600) return `${Math.round(s / 60)} min ago`;
-  if (s < 86400) return `${Math.round(s / 3600)} h ago`;
+  if (s < 86400) return many(Math.round(s / 3600), "hour") + " ago";
   return new Date(at * 1000).toLocaleString([], { weekday: "short", day: "numeric",
                                                   hour: "2-digit", minute: "2-digit" });
 };
-
-function drawState(got) {
-  const st = got.status || {};
-  const line = document.getElementById("state-line");
-  const pucks = st.pucks || [];
-  const listening = pucks.filter((p) => p.listening).length;
-  line.replaceChildren(
-    h(`span.dot.${st.serving && listening === pucks.length && pucks.length ? "on" : "off"}`),
-    !st.serving ? "Not running: the pucks light up and nobody answers"
-      : pucks.length ? `${listening} of ${pucks.length} puck${pucks.length === 1 ? "" : "s"} listening`
-      : "Running, with no pucks yet (vaani init)");
-  const settings = Object.fromEntries((got.pucks || []).map((p) => [p.name, p]));
-  document.getElementById("pucks").replaceChildren(...pucks.map((p) => {
-    const conf = settings[p.name] || {};
-    const people = (conf.people || []).length
-      ? `Tells apart ${conf.people.join(", ")}; unsure, answers as ${p.person}.`
-      : `Answers as ${p.person}.`;
-    return h("div.puck", {},
-      h("div.name", {}, h(`span.dot.${p.listening ? "on" : "off"}`), p.name),
-      p.listening ? h("div.what", {}, `Listening at ${p.host}, with ${p.agent || "the default agent"}.`)
-        : h("div.why", {}, st.serving ? `Not listening: ${p.problem || "not reached yet"}`
-                                      : "Vaani isn't running."),
-      h("div.what", {}, people),
-      Object.keys(conf.agents || {}).length
-        ? h("div.what", {}, Object.entries(conf.agents)
-            .map(([who, agent]) => `${who} asks ${agent}`).join("; ") + ".") : null,
-      (p.wake_words?.on || []).length
-        ? h("div.what", {}, `Wakes to “${p.wake_words.on.join("” or “")}”.`) : null,
-      p.key !== "readable" ? h("div.why", {}, "No key file: vaani key FLASH.bin") : null);
-  }));
-  const e = got.enrolling;
-  const learning = document.getElementById("learning");
-  learning.hidden = !e;
-  if (e) {
-    const stop = h("button.btn", { type: "button" }, "Stop");
-    stop.addEventListener("click", () => act("stop", {}));
-    learning.replaceChildren(`Learning ${e.person}'s voice at the ${e.puck} puck: ${e.left} ` +
-      `more. ${e.person} says the wake word, then any sentence; the puck counts down. `, stop);
-  }
-  drawRuns(got.runs || [], pucks.filter((p) => p.working));
-  drawTalks(got.runs || [], pucks.filter((p) => p.working));
-  drawVoices(got);
-  drawPins(got);
-  document.getElementById("foot").textContent =
-    `Vaani ${st.version || ""}${st.answers_at ? ` · answers served at ${st.answers_at}` : ""}`;
+// A list is drawn again only when what it shows changed, so what you opened
+// stays open; the times on it are kept right by themselves.
+const since = (at) => h("time", { "data-at": at }, ago(at));
+const drawn = {};
+function changed(name, ...what) {
+  const sig = JSON.stringify(what);
+  if (drawn[name] === sig) return false;
+  drawn[name] = sig;
+  return true;
+}
+// Drawn again with the keyboard's place kept: what had it is found by its key.
+function fill(box, ...kids) {
+  const was = box.contains(document.activeElement) ? document.activeElement : null;
+  const key = was?.dataset.key;
+  box.replaceChildren(...kids);
+  const next = was?.isConnected ? was
+    : key && [...box.querySelectorAll("[data-key]")].find((x) => x.dataset.key === key);
+  if (next) next.focus({ preventScroll: true });
 }
 
-// A turn still going -- past "taking a while", or stopped on a question --
-// on top, with how long and what it's waiting on, until its answer is said.
-function workingNow(p) {
-  const w = p.working;
-  const mins = Math.max(0, Math.round((Date.now() / 1000 - w.since) / 60));
-  return h("li.run.live", {},
-    h("div.top", {}, h("span.puckname", {}, p.name), h("span.when", {}, `${mins} min so far`)),
-    h("div.heard", {}, "🎤 “", w.question, "”"),
-    h("div.steps", {}, h("span.step", {}, `for ${w.person}`), h("span.arrow", {}, "→"),
-      w.asking ? h("span.step.now", {}, "waiting for your yes", h("small", {}, ` ${w.asking}`))
-               : h("span.step.now", {}, "agent still working…"),
-      h("span.arrow", {}, "→"), h("span.step", {}, "the puck says it when done")));
-}
+/* -- one question's steps: woken, heard, whose, the agent, spoken, played ---- */
 
-function drawRuns(runs, working) {
-  const list = document.getElementById("runs");
-  if (!runs.length && !working.length) {
-    list.replaceChildren(h("li.empty", {}, "None yet. Say the wake word at a puck and ask " +
-      "something; it shows here as it happens."));
-    return;
-  }
-  list.replaceChildren(...working.map(workingNow), ...runs.map((r) => {
-    const steps = runSteps(r);
-    const said = r.error && !r.answer ? r.error : r.answer;
-    return h(`li.run${r.live ? ".live" : ""}`, {},
-      h("div.top", {}, h("span.puckname", {}, r.puck || "?"), h("span.when", {}, ago(r.at))),
-      r.heard ? h("div.heard", {}, "🎤 “", r.heard, "”") : null,
-      said ? h(`div.${r.error ? "error" : "answer"}`, {}, "→ ", said) : null,
-      stepsRow(steps));
-  }));
-}
+// How far a step hangs for the seconds it took: plain to see at one second,
+// and a minute is not sixty times longer.
+const hangs = (s) => Math.round(12 + 28 * Math.min(1, Math.log1p(s) / Math.log1p(90)));
 
-function stepsRow(steps) {
-  return h("div.steps", {}, ...steps.flatMap((s, i) => (i ? [h("span.arrow", {}, "→"), s] : [s])));
-}
+const totalOf = (r) => Object.values(r.took || {}).reduce((a, b) => a + b, 0);
+// the puck comes for its answer just after the run's end
+const coming = (r) => r.url && !r.fetched
+  && (r.live || Date.now() / 1000 - (r.at || 0) - totalOf(r) < 20);
+const silent = (r) => !r.heard && (r.ended === "silence" || r.ended === "stopped");
 
-// Each step of one run as a chip: woken, heard, whose, the agent, spoken,
-// fetched; the one it's on now breathing, the one that stopped red.
 function runSteps(r) {
   const took = r.took || {};
   const steps = [];
-  const step = (label, ok, small, kind) => steps.push(h(`span.step${kind || (ok ? "" : ".bad")}`,
-    {}, label, small ? h("small", {}, ` ${small}`) : null));
-  // a run still going says the step it's on; a fetch comes just after the end
-  const spent = Object.values(took).reduce((a, b) => a + b, 0);
-  const fresh = Date.now() / 1000 - (r.at || 0) - spent < 20;
+  const step = (label, { kind, s, why } = {}) => steps.push({ label, kind: kind || "", s, why });
   const reply = r.woke_by === "a reply";
-  if (reply) step("listening again", true, "for the reply, no wake word");
-  else if (r.woke_by === "said by itself") step("said by itself", true, "a long turn's end");
-  else if (r.woke_by === "a timer") step("a timer ended", true, "rung at the puck");
-  else step("woken", true, r.woke_by ? `by ${r.woke_by}` : "");
+  if (reply) step("Listened on", { why: "for the reply" });
+  else if (r.woke_by === "said by itself") step("Said by itself", { why: "a long job's end" });
+  else if (r.woke_by === "a timer") step("Timer ended");
+  else step("Woken", { why: r.woke_by ? `by ${r.woke_by}` : "" });
   // no reply to a question back is fine: the person just didn't answer it
-  if (r.ended === "silence" || r.ended === "stopped") step(reply ? "no reply" : "nothing said", reply);
-  if (r.heard || took.hear != null) step(r.heard ? "heard" : "heard nothing", !!r.heard,
-                                         took.hear != null ? `${took.hear}s` : "");
-  if (r.person) step(`as ${r.person}`, true, r.how || "");
-  if (took.agent != null) step("agent", !!r.answer && !r.error, `${took.agent}s`);
-  if (took.speak != null) step("spoken", true, `${took.speak}s`);
-  if (r.live && !r.error) {
-    if (!r.ended) step("listening…", true, "", ".now");
-    else if (took.hear == null) step("hearing…", true, "", ".now");
-    else if (took.agent == null && r.heard) step("agent working…", true, "", ".now");
-    else if (took.speak == null && r.answer) step("speaking…", true, "", ".now");
+  if (silent(r)) step(reply ? "No reply" : "Nothing said", { kind: reply ? "" : "odd" });
+  else if (r.heard || took.hear != null) {
+    step(r.heard ? "Heard" : "Heard nothing", { kind: r.heard ? "" : "bad", s: took.hear });
   }
-  if (r.url && !r.fetched && (r.live || fresh)) step("puck fetching…", true, "", ".now");
-  else if (r.url) step(r.fetched ? "played" : "never fetched", !!r.fetched,
-                       r.fetched ? "" : "the puck didn't come for it");
+  if (r.person) step(`For ${r.person}`, { why: r.how || "" });
+  if (took.agent != null) step("Agent", { kind: r.answer && !r.error ? "" : "bad", s: took.agent });
+  if (took.speak != null) step("Spoken", { s: took.speak });
+  if (r.live && !r.error) {
+    if (!r.ended) step("Listening", { kind: "now" });
+    else if (took.hear == null) step("Hearing", { kind: "now" });
+    else if (took.agent == null && r.heard) step("Agent working", { kind: "now" });
+    else if (took.speak == null && r.answer) step("Speaking", { kind: "now" });
+  }
+  if (r.ended === "interrupted") step("Cut off", { kind: "bad", why: "Vaani stopped" });
+  if (coming(r)) step("Puck fetching", { kind: "now" });
+  else if (r.url) {
+    step(r.fetched ? "Played" : "Not played",
+         { kind: r.fetched ? "" : "bad", why: r.fetched ? "" : "the puck never came for it" });
+  }
   return steps;
+}
+
+const stepsRow = (steps) => h("div.steps", {}, steps.map((s) => {
+  const tall = s.s != null ? hangs(s.s) : 0;
+  const i = h("i", { "aria-hidden": "true" });
+  i.style.setProperty("--h", `${s.kind === "bad" ? Math.max(32, tall) : s.kind === "now" ? 30 : tall || 13}px`);
+  return h(`div.step${s.kind ? `.${s.kind}` : ""}`, {}, i, h("b", {}, s.label),
+    s.s != null ? h("span", {}, lasted(s.s)) : null, s.why ? h("span.why", {}, s.why) : null);
+}));
+
+const outcome = (r) => r.live || coming(r) ? "now" : silent(r) ? "odd"
+  : runSteps(r).some((s) => s.kind === "bad") || r.error ? "bad" : "";
+const sayOf = (r) => r.heard ? `“${r.heard}”` : r.woke_by === "a timer" ? "A timer"
+  : silent(r) ? "Nothing said" : r.live ? "Listening…" : "Nothing heard";
+
+function drawQuestions(runs, working) {
+  if (!changed("questions", runs, runs.map(outcome), working)) return;
+  const box = $("all-questions");
+  if (!runs.length && !working.length) {
+    return box.replaceChildren(h("p.empty", {}, "None yet. Say the wake word at a puck and ask " +
+      "something; it shows here as it happens."));
+  }
+  // A turn still going, past "taking a while" or stopped on a question, is on
+  // top, with how long and what it waits on, until its answer is said.
+  box.replaceChildren(...working.map((p) => {
+    const w = p.working;
+    return h("div.item", {},
+      h("div", {}, h("p.asked", {}, `“${w.question}”`),
+        h("p.meta", {}, `${p.name}, asked `, since(w.since))),
+      stepsRow([{ label: `For ${w.person}` },
+        w.asking ? { label: "Waiting for a yes", kind: "now", why: w.asking }
+                 : { label: "Agent working", kind: "now" },
+        { label: "Then", why: "the puck says it" }]));
+  }), ...runs.map((r) => {
+    const said = r.error && !r.answer ? r.error : r.answer;
+    return h("div.item", {},
+      h("div", {}, h("p.asked", {}, sayOf(r)),
+        said ? h(`p.said-back${r.error ? ".err" : ""}`, {}, said) : null,
+        h("p.meta", {}, `${r.puck || "?"}, `, since(r.at))),
+      stepsRow(runSteps(r)));
+  }));
 }
 
 /* -- the conversations: the same runs, read as a chat ----------------------
    One conversation per puck per person, as the puck keeps it: a run marked
-   started_over (the quiet that starts the next question afresh, Settings →
+   started_over (the quiet that starts the next question afresh, Settings,
    Vaani) ends it. Only runs where something was heard; the ones where
-   nothing was said stay in Setup's step-by-step list. Read-only: the
+   nothing was said stay in the step-by-step list. Read-only: the
    conversation is Dvara's, carried on from Sarathi's list. */
 
-const talks = { sel: "", sig: "" };
+const talks = { sel: "" };
 
 function conversations(runs, working) {
   const open = {};
@@ -461,183 +379,273 @@ function conversations(runs, working) {
 
 function drawTalks(runs, working) {
   const list = conversations(runs, working);
-  const sig = JSON.stringify([list.map((c) => [c.id, c.runs.map((r) => [r.id, r.answer, r.live,
-    r.fetched ? 1 : 0, r.took])]), talks.sel, working.map((w) => w.working)]);
-  if (sig === talks.sig) return;
-  talks.sig = sig;
-  const box = document.getElementById("talk-list");
-  const talk = document.getElementById("talk");
+  if (!list.some((c) => c.id === talks.sel)) talks.sel = list[0]?.id || "";
+  if (!changed("talks", list, runs.map(outcome), talks.sel)) return;
+  const box = $("talk-list"), talk = $("talk");
+  box.hidden = !list.length;
   if (!list.length) {
-    box.replaceChildren(h("p.empty", {}, "None yet."));
-    talk.replaceChildren(h("p.empty", {}, "Say the wake word at a puck and ask something; " +
-      "the conversation shows here as it happens."));
-    return;
+    $("both").classList.add("reading");
+    return talk.replaceChildren(h("p.empty", {}, "Nothing asked yet. Say the wake word at a puck " +
+      "and ask something; the conversation shows here as it happens."));
   }
-  if (!list.some((c) => c.id === talks.sel)) talks.sel = list[0].id;
-  box.replaceChildren(...list.map((c) => {
-    const b = h("button.talk-row", { type: "button", "aria-current": String(c.id === talks.sel) },
-      h("span.t", {}, c.runs[0].heard),
-      h("span.m", {}, `🔊 ${c.puck} · ${c.person || "someone"} · ${ago(c.runs.at(-1).at)}`));
-    b.addEventListener("click", () => {
+  fill(box, ...list.map((c) => h("button.talk-row",
+    { type: "button", "data-key": c.id, "aria-current": String(c.id === talks.sel), on: () => {
       talks.sel = c.id;
-      document.getElementById("talks").classList.add("reading");
-      look();
-    });
-    return b;
-  }));
+      $("both").classList.add("reading");
+      drawTalks(runs, working);
+    } },
+    h("b", {}, c.runs[0].heard),
+    h("span.meta", {}, `${c.person || "Someone"} at ${c.puck}, `, since(c.runs.at(-1).at)))));
   const c = list.find((x) => x.id === talks.sel);
-  const back = h("button.btn.link.back-all", { type: "button" }, "← All conversations");
-  back.addEventListener("click", () => {
-    document.getElementById("talks").classList.remove("reading");
-  });
+  const who = c.person || "someone";
+  const was = new Set([...talk.querySelectorAll("details[open]")].map((d) => d.dataset.run));
   const lines = c.runs.flatMap((r) => {
     const said = r.error && !r.answer ? r.error : r.answer;
-    const steps = h("details", {}, h("summary", {}, "Steps"), stepsRow(runSteps(r)));
+    const took = totalOf(r);
     return [
-      h("div.said-line.you", {}, h("span.who", {}, `${c.person || "someone"} · ${ago(r.at)}`),
-        h("div.words", {}, r.heard ? `🎤 “${r.heard}”` : "")),
-      h("div.said-line.agent", {}, h("span.who", {}, "Answer"),
-        said ? h(`div.words${r.error && !r.answer ? ".bad" : ""}`, {}, said)
-          : h("div.words", {}, r.live ? "…" : "(no answer)"),
-        steps),
+      h("p.q", {}, r.heard),
+      h("p.meta.q-when", {}, since(r.at)),
+      h(`p.a${r.error && !r.answer ? ".err" : ""}`, {}, said || (r.live ? "…" : "No answer.")),
+      h("details", { "data-run": r.id, open: was.has(r.id) ? "" : null },
+        h("summary", {}, outcome(r) === "bad" ? "See where it went wrong"
+          : took ? `Took ${lasted(took)}` : "Steps"), stepsRow(runSteps(r))),
     ];
   });
   if (c.working) {
-    lines.push(h("div.said-line.agent", {}, h("span.who", {}, "Answer"),
-      h("div.steps", {}, h("span.step.now", {}, c.working.asking
-        ? "waiting for a yes" : "agent still working…"))));
+    lines.push(h("p.a.meta", {}, c.working.asking ? `Waiting for a yes: ${c.working.asking}`
+                                                  : "The agent is still working on it."));
   }
-  talk.replaceChildren(back,
-    h("div.talk-head", {}, h("b", {}, c.runs[0].heard),
-      h("span", {}, `At the ${c.puck} puck, as ${c.person || "someone"} · `
-        + `${c.runs.length} question${c.runs.length === 1 ? "" : "s"}`
-        + (c.runs.at(-1).started_over ? " · started over after" : ""))),
+  talk.replaceChildren(
+    h("button.btn.link.back", { type: "button", on: () => $("both").classList.remove("reading") },
+      "All conversations"),
+    h("h2", {}, c.runs[0].heard),
+    h("p.meta", {}, `${who} at the ${c.puck} puck, ${many(c.runs.length, "question")}`
+      + (c.runs.at(-1).started_over ? ". The next one there started afresh." : "")),
     ...lines,
-    h("div.talk-foot", {}, "Read here only. In writing, it carries on from Sarathi's home " +
-      `page: it's in ${c.person || "the person"}'s list there, marked 🔊 ${c.puck} puck.`));
+    h("p.talk-foot.meta", {}, `To carry on in writing, open Chat in Sarathi: it's in ${who}'s ` +
+      "conversations there."));
 }
 
-/* -- the two tabs, each at its own address (#setup) so a reload stays put -- */
+/* -- the pucks ---------------------------------------------------------------- */
 
-function drawTab() {
-  const tab = location.hash.slice(1) === "setup" ? "setup" : "talks";
-  for (const b of document.querySelectorAll(".tab")) {
-    b.setAttribute("aria-selected", String(b.dataset.tab === tab));
+function drawPucks(got) {
+  const st = got.status || {}, pucks = st.pucks || [], runs = got.runs || [];
+  const lost = pucks.filter((p) => !p.listening).map((p) => p.name);
+  const heard = pucks.filter((p) => p.listening).map((p) => p.name);
+  $("state-line").textContent = !st.serving ? "Vaani isn't running: the pucks light up and nobody answers."
+    : !pucks.length ? "Running, with no puck yet."
+    : (heard.length ? `Listening at ${and(heard)}.` : "No puck is listening.")
+      + (lost.length && heard.length ? ` Not at ${and(lost)}.` : "");
+  const wrong = [st.problem ? `Vaani's settings can't be read: ${sentence(st.problem)}` : "",
+    ...pucks.filter((p) => st.serving && !p.listening)
+      .map((p) => `The ${p.name} puck isn't listening: ${sentence(p.problem || "not reached yet")}`)]
+    .filter(Boolean);
+  $("problem").hidden = !wrong.length;
+  if (changed("wrong", wrong)) $("problem").textContent = wrong.join(" ");
+
+  if (!changed("pucks", pucks, got.pucks, runs.map((r) => [r.id, outcome(r)]), st.serving)) return;
+  $("legend").hidden = !runs.length || !pucks.length;
+  $("foot").textContent = `Vaani ${st.version || ""}`
+    + (st.answers_at ? `, its answers fetched from ${st.answers_at}` : "");
+  if (!pucks.length) {
+    return $("all-pucks").replaceChildren(h("p.empty", {},
+      "No puck yet. In a terminal, ", h("code", {}, "vaani init"), " sets up the first one."));
   }
-  document.getElementById("talks-view").hidden = tab !== "talks";
-  document.getElementById("setup-view").hidden = tab !== "setup";
+  const settings = Object.fromEntries((got.pucks || []).map((p) => [p.name, p]));
+  $("all-pucks").replaceChildren(...pucks.map((p) => {
+    const conf = settings[p.name] || {};
+    const own = Object.entries(conf.agents || {});
+    const mine = runs.filter((r) => r.puck === p.name).slice(0, 24).reverse();   // newest last
+    const kinds = mine.map(outcome);
+    const count = (k) => kinds.filter((x) => x === k).length;
+    return h("div.item", {},
+      h("div", {}, h("div.name", {}, p.name),
+        p.listening ? h("p", {}, `Listening at ${p.host}`)
+          : h("p.err", {}, st.serving ? `Not listening: ${sentence(p.problem || "not reached yet")}`
+                                      : "Vaani isn't running."),
+        p.key !== "readable" ? h("p.err", {}, "Its key file is missing. In a terminal, ",
+                                 h("code", {}, "vaani key FLASH.bin"), " gets it back.") : null),
+      mine.length ? h("div.marks", { role: "img", "aria-label":
+          `The last ${many(mine.length, "question")}: ${count("")} answered, ${count("odd")} with ` +
+          `nothing said, ${count("bad")} went wrong` },
+        ...mine.map((r, i) => h(`span.mark${kinds[i] ? `.${kinds[i]}` : ""}`,
+          { title: `${sayOf(r)}, ${ago(r.at)}` }))) : h("p.meta", {}, "Nothing asked here yet."),
+      h("div", { style: "grid-column: 1 / -1" },
+        (p.wake_words?.on || []).length
+          ? h("p", {}, `Wakes to ${and(p.wake_words.on.map((w) => `“${w}”`))}.`) : null,
+        h("p", {}, (conf.people || []).length
+          ? `Knows ${and(conf.people)} by voice. When it isn't sure, it answers as ${p.person}.`
+          : `Answers everyone as ${p.person}.`),
+        h("p", {}, `Asks ${p.agent || "the default agent"}`
+          + (own.length ? `, and ${and(own.map(([who, agent]) => `${agent} for ${who}`))}` : "") + ".")));
+  }));
 }
 
-function drawVoices(got) {
-  const known = got.voices || [];
-  document.getElementById("voices").replaceChildren(...(known.length ? known.map((v) => {
-    const forget = h("button.btn.link", { type: "button" }, "Forget");
-    forget.addEventListener("click", () => {
-      if (confirm(`Forget ${v.person}'s voice? It can be learned again.`)) {
-        act("forget", { person: v.person });
-      }
-    });
-    return h("div.voice", {}, h("span.who", {}, v.person),
-      h("span.meta", {}, `from ${v.samples} sample${v.samples === 1 ? "" : "s"}`), forget);
-  }) : [h("p.empty", {}, "No voices learned yet.")]));
-  // the pickers are drawn again only when the pucks' people change, so a
-  // choice being made isn't reset under the pointer every few seconds
-  const pucks = got.pucks || [];
-  const sig = JSON.stringify(pucks);
-  if (sig === formsDrawn) return;
-  formsDrawn = sig;
-  const people = [...new Set(pucks.flatMap((p) => [...(p.people || []), p.person]))];
-  document.getElementById("learn-who").replaceChildren(
-    ...people.map((x) => h("option", { value: x }, x)));
-  document.getElementById("learn-at").replaceChildren(
-    ...pucks.map((p) => h("option", { value: p.name }, p.name)));
-  document.getElementById("pin-who").replaceChildren(
-    ...people.map((x) => h("option", { value: x }, x)));
-}
+/* -- each person's voice and PIN ------------------------------------------------ */
 
-function drawPins(got) {
-  const set = got.pins || [];
-  document.getElementById("pins").replaceChildren(...(set.length ? set.map((person) => {
-    const forget = h("button.btn.link", { type: "button" }, "Forget");
-    forget.addEventListener("click", () => {
-      if (confirm(`Forget ${person}'s PIN? Steps that need it go to their phone until a new one is set.`)) {
-        pinAct("forget", { person });
-      }
-    });
-    return h("div.voice", {}, h("span.who", {}, person), h("span.meta", {}, "has a PIN"), forget);
-  }) : [h("p.empty", {}, "Nobody has a PIN yet, so those steps are asked on the phone.")]));
-}
-
-async function pinAct(what, body) {
-  const el = document.getElementById("pin-said");
-  el.textContent = "…";
-  el.classList.remove("bad");
-  try { el.textContent = (await api(`/api/pins/${what}`, body)).said; }
-  catch (err) { el.textContent = err.message; el.classList.add("bad"); }
-  look();
-}
+let pinFor = "";
+const SAMPLES = 3;
 
 function say(text, bad) {
-  const el = document.getElementById("said");
+  const el = $("said");
+  el.hidden = !text;
   el.textContent = text || "";
   el.classList.toggle("bad", !!bad);
+  if (text) el.scrollIntoView({ block: "nearest" });
+}
+async function act(path, body) {
+  let done = true;
+  try { say((await api(`/api/${path}`, body)).said); }
+  catch (err) { say(sentence(err.message), true); done = false; }
+  await look();
+  return done;
 }
 
-async function act(what, body) {
-  say("…");
-  try { say((await api(`/api/voices/${what}`, body)).said); }
-  catch (err) { say(err.message, true); }
-  look();
+function pinForm(person) {
+  const box = (name, label) => h("label", {}, label, h("input", { type: "password", name,
+    inputmode: "numeric", pattern: "[0-9]{4,8}", minlength: 4, maxlength: 8, size: 10,
+    required: "", title: "4 to 8 digits", autocomplete: "off" }));
+  return h("form.pin-form", { "data-who": person, autocomplete: "off", on: async (e) => {
+    e.preventDefault();
+    const { one, two } = e.target.elements;
+    if (one.value !== two.value) return say("The two PINs don't match.", true);
+    const pin = one.value;
+    one.value = two.value = "";                 // never left on the page
+    if (await act("pins/set", { person, pin })) closePin(person);
+  } },
+  h("p", {}, `4 to 8 digits that ${person} will say out loud, so not a bank card's. Two wrong tries ` +
+    "send the question to the phone; five in an hour lock the PIN at the puck for that hour."),
+  box("one", `PIN for ${person}`), box("two", "Again"),
+  h("button.btn.main", { type: "submit" }, "Set PIN"),
+  h("button.btn.link", { type: "button", on: () => closePin(person) }, "Cancel"));
 }
+function openPin(person) {
+  pinFor = person;
+  drawPeople(last);
+  document.querySelector(".pin-form input")?.focus();
+}
+function closePin(person) {
+  pinFor = "";
+  drawPeople(last);
+  [...document.querySelectorAll("[data-key]")].find((x) => x.dataset.key === `pin ${person}`)?.focus();
+}
+
+function drawPeople(got) {
+  const pucks = got.pucks || [], pins = new Set(got.pins || []), e = got.enrolling;
+  const voices = Object.fromEntries((got.voices || []).map((v) => [v.person, v.samples]));
+  const note = $("learning");
+  note.hidden = !e;
+  if (changed("learning", e) && e) {
+      fill(note, `Learning ${e.person}'s voice. At the ${e.puck} puck, ${e.person} says the wake word ` +
+        `and then any sentence, ${e.left === 1 ? "once more" : `${e.left} more times`}.`,
+        h("button.btn", { type: "button", "data-key": "stop", on: () => act("voices/stop", {}) }, "Stop"));
+  }
+  if (!changed("people", pucks, got.pins, got.voices, e, pinFor)) return;
+  const told = [...new Set(pucks.flatMap((p) => p.people || []))];
+  const people = [...new Set([...told, ...pucks.map((p) => p.person), ...Object.keys(voices), ...pins])];
+  const box = $("all-people");
+  if (!people.length) {
+    return box.replaceChildren(h("p.empty", {}, "Nobody yet: a puck's people show here once it has some."));
+  }
+  const typing = box.querySelector(".pin-form");    // what is being typed is kept
+  const choice = Object.fromEntries([...box.querySelectorAll("select")].map((s) => [s.name, s.value]));
+  fill(box, ...people.map((person) => {
+    // a puck that tells nobody apart still takes its own person's voice
+    // (not one who stands in where others are told apart: that is no one's voice)
+    const standsIn = !told.includes(person) && pucks.some((p) => p.person === person && (p.people || []).length);
+    const at = standsIn ? [] : pucks.filter((p) => (p.people || []).includes(person)
+      || (!(p.people || []).length && p.person === person)).map((p) => p.name);
+    const learning = e?.person === person;
+    const n = voices[person];
+    const pick = at.length > 1 ? h("select", { name: person, "aria-label": `The puck ${person} will talk to` },
+      at.map((x) => h("option", { value: x, selected: choice[person] === x ? "" : null }, x))) : null;
+    const filled = learning ? Math.max(0, SAMPLES - e.left) : Math.min(SAMPLES, n || 0);
+    const marks = h("div.marks.voice-marks", { "aria-hidden": "true" },
+      at.length || n ? [...Array(SAMPLES)].map((_, i) =>
+        h(`span.mark${i < filled ? (learning ? ".now" : "") : ".todo"}`)) : null);
+    const knownBy = told.includes(person)
+      ? `Told apart at ${and(pucks.filter((p) => (p.people || []).includes(person)).map((p) => p.name))}`
+      : standsIn ? "Used when a puck isn't sure who is asking"
+        : at.length ? `Everyone at ${and(at)} is answered as ${person}` : "Not at any puck now";
+    return h("div.item", {},
+      h("div", {}, h("div.name", {}, person), h("p.meta", {}, knownBy)),
+      h("div.owns", {}, marks,
+        h("b", {}, learning ? "Listening for their voice" : n ? "Voice known" : standsIn ? "No voice needed" : "Voice not learned"),
+        n && !learning ? h("p.meta", {}, `From ${many(n, "sentence")}`) : null,
+        !at.length && !n && !standsIn ? h("p.meta", {}, "Tick them for a puck first, in Settings, Vaani.") : null,
+        h("div.ops", {},
+          at.length && !learning ? [pick, h("button.btn", { type: "button", "data-key": `learn ${person}`,
+            on: () => act("voices/enroll", { person, puck: pick ? pick.value : at[0] }) },
+            n ? "Learn more" : "Learn their voice")] : null,
+          n && !learning ? h("button.btn.link", { type: "button", "data-key": `forget ${person}`, on: () => {
+            if (confirm(`Forget ${person}'s voice? It can be learned again.`)) act("voices/forget", { person });
+          } }, "Forget") : null)),
+      h("div.owns", {}, h("b", {}, pins.has(person) ? "Has a PIN" : "No PIN"),
+        pins.has(person) ? null : h("p.meta", {}, "Those steps are asked on their phone."),
+        pinFor === person ? null : h("div.ops", {},
+          h("button.btn", { type: "button", "data-key": `pin ${person}`, on: () => openPin(person) },
+            pins.has(person) ? "Change PIN" : "Set a PIN"),
+          pins.has(person) ? h("button.btn.link", { type: "button", "data-key": `unpin ${person}`, on: () => {
+            if (confirm(`Forget ${person}'s PIN? Steps that need it go to their phone until a new one is set.`)) {
+              act("pins/forget", { person });
+            }
+          } }, "Forget") : null)),
+      pinFor === person ? (typing?.dataset.who === person ? typing : pinForm(person)) : null);
+  }));
+}
+
+/* -- the views, each at its own address so a reload stays put; no element has
+   a view's name as its id, or the browser would scroll to it ----------------- */
+
+const VIEWS = ["talks", "questions", "pucks", "people"];
+function showView() {
+  const asked = location.hash.slice(1);
+  const view = asked === "setup" ? "pucks" : VIEWS.includes(asked) ? asked : "talks";
+  document.body.dataset.view = view;
+  for (const b of document.querySelectorAll(".tabs button")) {
+    b.setAttribute("aria-selected", String(b.dataset.view === view));
+  }
+}
+for (const b of document.querySelectorAll(".tabs button")) {
+  b.addEventListener("click", () => {
+    history.replaceState(null, "", b.dataset.view === "talks" ? location.pathname : `#${b.dataset.view}`);
+    showView();
+  });
+}
+window.addEventListener("hashchange", showView);
+showView();
 
 // Every second while a question is going (so each step shows as it ends),
 // every few seconds otherwise: the state is one small file read.
 const LIVE_EVERY = 1000;
 let busy = false;
+let last = {};
 
 async function look() {
   if (!token) { signedOut(); return; }
+  let got;
   try {
-    const got = await api("/api/state");
-    document.getElementById("main").hidden = false;
-    document.getElementById("problem").hidden = true;
-    busy = (got.runs || []).some((r) => r.live || (r.url && !r.fetched &&
-      Date.now() / 1000 - (r.at || 0) < 120)) ||
-      (got.status?.pucks || []).some((p) => p.working);
-    drawState(got);
+    got = await api("/api/state");
   } catch (err) {
     if (!token) return;
-    const p = document.getElementById("problem");
-    p.textContent = `Vaani didn't answer: ${err.message}`;
-    p.hidden = false;
-  }
-}
-
-document.getElementById("pin-form").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const one = document.getElementById("pin-one"), two = document.getElementById("pin-two");
-  if (one.value !== two.value) {
-    const el = document.getElementById("pin-said");
-    el.textContent = "The two PINs don't match.";
-    el.classList.add("bad");
+    delete drawn.wrong;
+    $("problem").textContent = `Vaani didn't answer: ${sentence(err.message)}`;
+    $("problem").hidden = false;
     return;
   }
-  pinAct("set", { person: document.getElementById("pin-who").value, pin: one.value });
-  one.value = two.value = "";                 // never left on the page
-});
-document.getElementById("learn").addEventListener("submit", (e) => {
-  e.preventDefault();
-  act("enroll", { person: document.getElementById("learn-who").value,
-                  puck: document.getElementById("learn-at").value });
-});
-for (const b of document.querySelectorAll(".tab")) {
-  b.addEventListener("click", () => {
-    history.replaceState(null, "", b.dataset.tab === "setup" ? "#setup" : location.pathname);
-    drawTab();
-  });
+  last = got;
+  $("main").hidden = false;
+  $("signin").hidden = true;
+  const runs = got.runs || [], working = (got.status?.pucks || []).filter((p) => p.working);
+  busy = working.length > 0 || Boolean(got.enrolling) || runs.some((r) => r.live || (r.url && !r.fetched &&
+    Date.now() / 1000 - (r.at || 0) < 120));
+  drawPucks(got);
+  drawQuestions(runs, working);
+  drawTalks(runs, working);
+  drawPeople(got);
+  for (const t of document.querySelectorAll("time[data-at]")) t.textContent = ago(Number(t.dataset.at));
 }
-window.addEventListener("hashchange", drawTab);
-drawTab();
+
 async function tick() {
   if (!document.hidden) await look();
   setTimeout(tick, busy ? LIVE_EVERY : EVERY);

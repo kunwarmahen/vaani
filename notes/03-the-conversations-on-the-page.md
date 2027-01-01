@@ -9,6 +9,8 @@ what it was told.
 
 ## Two tabs
 
+(**Setup** has since become three views, [notes/09](09-the-houses-look.md).)
+
 **CONVERSATIONS** is what was asked and what was said back, read as a
 chat. A list of conversations is on the left (the first question, the
 puck, whose it was, how long ago) and the one you picked is on the

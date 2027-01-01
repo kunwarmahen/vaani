@@ -11,6 +11,7 @@ nothing of what the serve knows is no use: the state carries the runs.
 from __future__ import annotations
 
 import json
+import re
 import urllib.error
 import urllib.request
 
@@ -80,6 +81,28 @@ def test_the_page_is_open_but_every_api_call_needs_its_key(served):
     assert kept.read_text().strip() == served.token and kept.stat().st_mode & 0o777 == 0o600
 
 
+def test_everything_the_page_names_is_served_from_here(served):
+    # Its look, its menu and its fonts are this program's own files:
+    # nothing is fetched from anywhere else, and nothing else is served.
+    def get(name):
+        with urllib.request.urlopen(f"http://127.0.0.1:{served.port}{name}", timeout=5) as res:
+            return res.headers, res.read()
+    html, css = get("/")[1].decode(), get("/house.css")[1].decode()
+    named = (re.findall(r'(?:href|src)="([^"#$]+)"', html)
+             + re.findall(r'url\("([^"]+)"\)', css))
+    assert {"house.css", "house.js", "favicon.svg", "fonts/mulish.woff2"} <= set(named)
+    assert not [n for n in named if "//" in n]
+    for name in named:
+        headers, body = get("/" + name)
+        assert body
+        if name.endswith(".woff2"):
+            assert headers["Content-Type"] == "font/woff2" and body[:4] == b"wOF2"
+    for name in ("/fonts/OFL.txt", "/fonts/../index.html", "/page.token"):
+        with pytest.raises(urllib.error.HTTPError) as refused:
+            get(name)
+        refused.value.close()
+
+
 def test_the_state_has_the_runs_and_never_a_voice_print(served):
     code, got = call(served, "/api/state")
     assert code == 200 and got["runs"][0]["heard"] == "what day is it"
@@ -127,7 +150,7 @@ def _node():
     return node
 
 
-def test_the_pages_script_parses_and_has_both_tabs(tmp_path):
+def test_the_pages_script_parses_and_each_view_has_its_tab(tmp_path):
     import subprocess
     from importlib.resources import files
     script = tmp_path / "page.js"
@@ -135,8 +158,29 @@ def test_the_pages_script_parses_and_has_both_tabs(tmp_path):
     done = subprocess.run([_node(), "--check", str(script)], capture_output=True, text=True)
     assert done.returncode == 0, done.stderr
     html = files("vaani").joinpath("static", "index.html").read_text()
-    for panel in ('id="talks-view"', 'id="setup-view"', 'data-tab="talks"', 'data-tab="setup"'):
-        assert panel in html
+    for view in ("talks", "questions", "pucks", "people"):
+        assert f'id="view-{view}"' in html and f'role="tab" data-view="{view}"' in html
+        # the view is in the address, and a browser scrolls to what has that id
+        assert f'id="{view}"' not in html
+
+
+def test_a_step_says_where_a_question_stopped():
+    import subprocess
+    js = _script()
+    fn = js[js.index("const hangs ="):js.index("const stepsRow =")]
+    fn += js[js.index("const outcome ="):js.index("const sayOf =")]
+    done = {"ended": "speech", "heard": "hi", "answer": "hello", "took": {"agent": 2},
+            "url": "u", "fetched": {"at": 1}}
+    runs = [done, {**done, "fetched": None}, {**done, "answer": "", "url": "", "error": "late"},
+            {"ended": "silence"}, {"ended": "silence", "woke_by": "a reply"},
+            {"ended": "interrupted", "heard": "hi"}, {"live": True}]
+    probe = (fn + f"process.stdout.write(JSON.stringify({json.dumps(runs)}.map((r) => "
+             "[outcome(r), runSteps(r).at(-1).label])));")
+    ran = subprocess.run([_node(), "-e", probe], capture_output=True, text=True)
+    assert ran.returncode == 0, ran.stderr
+    assert json.loads(ran.stdout) == [
+        ["", "Played"], ["bad", "Not played"], ["bad", "Agent"], ["odd", "Nothing said"],
+        ["odd", "No reply"], ["bad", "Cut off"], ["now", "Listening"]]
 
 
 def test_a_conversation_is_one_puck_and_one_person_until_it_started_over():

@@ -68,7 +68,7 @@ voice: it hears what is said to the puck and says the answer.
   voice, and your spoken PIN for buying, sending or acting on what a web
   page said. A long job is finished out loud when it's done.
 * **Has a page of its own**: each puck, its questions step by step as
-  they happen, voices and PINs.
+  they happen, and each person's voice and PIN.
 
 Not yet: telling real
 family voices apart is untried (the numbers so far are synthetic
@@ -188,17 +188,19 @@ doesn't wait.
 
 **Its page.** `vaani serve` also serves a page of its own on
 127.0.0.1:8797 (`vaani page` prints its address with its key; with
-Sarathi, its card under Your pages). **Conversations**, its first tab,
+Sarathi, **Voice** in its menu). **Conversations**, its first tab,
 is what was asked at each puck and what was said back, read as a chat:
 one conversation per puck per person, until a quiet spell started the
 next, each answer's steps folded under it; to carry one on in writing,
-it's in the person's list on Sarathi's home page, marked 🔊, which
+it's in the person's list on Sarathi's home page, which
 picks it up by itself within about 20 seconds
-([notes/03](notes/03-the-conversations-on-the-page.md)). **Setup** has
-each puck listening or why not, the last questions step by step, live
-from the wake word (woken, heard, whose, each step's time, played or
-never fetched), a turn still being worked on, and the voices and PINs,
-set and forgotten there.
+([notes/03](notes/03-the-conversations-on-the-page.md)). **Step by step**
+has the last fifty questions, live from the wake word (woken, heard,
+whose, the agent, spoken, played or not played), each step hanging
+further the longer it took, and a turn still being worked on.
+**Pucks** has each puck, listening or why not, with its last questions
+as marks. **People** has each person's voice and PIN, set and forgotten
+there ([notes/09](notes/09-the-houses-look.md)).
 `vaani runs` lists the same questions in a terminal.
 
 **Several people at one puck.** List them on the puck (`vaani puck
@@ -310,8 +312,8 @@ src/vaani/
 ├── waiting.py    a turn that asks or takes long: the question put, the answer said later,
 │                 "yes to all" for the rest of a task where Dvara offers it
 ├── runs.py       the last fifty questions, step by step, for `vaani runs`
-├── page.py       its own page (8797): pucks, questions, voices; a key, always
-├── static/       the page itself: Conversations (the runs read as a chat) and Setup (notes/03)
+├── page.py       its own page (8797): questions, pucks, people; a key, always
+├── static/       the page itself (notes/03, notes/09); house.css, house.js and fonts/ are the family's
 ├── keys.py       a puck's key, out of a backup of its flash
 ├── serving.py    `vaani serve`: every puck, and the answers they fetch
 ├── status.py     `vaani status --json`, `vaani keeps --json`; a lock, not a pid

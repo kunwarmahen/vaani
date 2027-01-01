@@ -1,8 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Vaani: a puck's ring, and a voice -->
-  <rect width="64" height="64" rx="14" fill="#5a4bb0"/>
-  <g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round">
-    <circle cx="32" cy="32" r="16"/>
-    <path d="M26 28v8M32 24v16M38 28v8"/>
-  </g>
+  <!-- Vaani: a voice, louder then softer, hung from the line Hindi letters hang from -->
+  <rect width="64" height="64" rx="14" fill="#8A6200"/>
+  <path d="M0 12H64V20H0Z" fill="#fff"/><path d="M12 18V29M22 18V41M32 18V54M42 18V41M52 18V29" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/>
 </svg>

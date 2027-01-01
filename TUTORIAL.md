@@ -210,7 +210,7 @@ need a yes, I'll ask you here."*
   like *"four, seven, oh, nine"*. A wrong PIN gets one more try, then
   the question goes to your phone, and five wrong in an hour locks it at
   the puck for the hour. Set a PIN with `uv run vaani pin set mahen`
-  (or on Vaani's page, **Setup → PINs**). It's kept only as a scrambled
+  (or on Vaani's page, **People**, **Set a PIN**). It's kept only as a scrambled
   hash, never sent to your agent, and never written in the log or on
   the page. Someone in the room can hear you say it, so pick one you
   don't use for your bank card. With no PIN set, those steps are asked
@@ -285,7 +285,7 @@ conversation with Ravi"* is a question like any other.
 | `… can be read by others; chmod 600 …` | The key file is open to others | run the `chmod` it shows |
 | `/dev/ttyACM0 can't be opened` (backup) | you may not open the puck's USB port | the two `sudo` lines in Step 2 |
 | The log says *it had no key … gave it a new one* | You deleted the puck from Home Assistant, which wipes its key | nothing: Vaani gave it a new one. The key in your backup's `api-key.txt` is now the old one |
-| Vaani's page: a question ends *never fetched* | Vaani answered, the puck never came for the sound | the `ufw` line in Step 5 |
+| Vaani's page: a question ends *Not played* | Vaani answered, the puck never came for the sound | the `ufw` line in Step 5 |
 
 ## Watching it: Vaani's page
 
@@ -297,37 +297,37 @@ uv run vaani page
 http://127.0.0.1:8797/#token=…
 ```
 
-With Sarathi, it's the **Vaani** card under **Your pages**, already
-signed in. It opens on **Conversations**: what was asked at each puck
+With Sarathi, it's **Voice** in the menu, already signed in. It opens on **Conversations**: what was asked at each puck
 and what your agents said back, like a chat. The list on the left has
-one conversation per puck per person (*what's the weather tomorrow? ·
-🔊 kitchen · mahen · 4 min ago*); pick one to read it on the right.
-**Steps** under an answer shows how it went. You can't write there: to
+one conversation per puck per person (*What's the weather tomorrow?*,
+*mahen at kitchen, 4 min ago*); pick one to read it on the right.
+**Took 7.4 s** under an answer opens its steps. You can't write there: to
 carry a conversation on in writing, open Sarathi's home page, where
-it's in that person's list marked 🔊. It shows there without a reload,
+it's in that person's list. It shows there without a reload,
 within about 20 seconds of the question: the question first, and the
 answer once the puck has it.
 
-The **Setup** tab shows:
+The other three views:
 
-* **Each puck**, green while it's listening, red with the reason when
-  it isn't (*"The device is using plaintext protocol"*, *not reached
-  yet*).
-* **The last questions**, newest first, each with its steps: *woken by
-  Okay Nabu → heard 0.8s → as owner (the puck's person) → agent 47s →
-  spoken 0.4s → played*. The step that stopped is red. *never fetched*
-  means Vaani answered but the puck never came for the sound: that's
-  the firewall (Step 5).
-* **A question still being worked on**, on top: *"find me a flight…" ·
-  7 min so far · agent still working…* (or *waiting for your yes*),
-  until the puck says the answer.
-* **Voices**, with *Learn their voice* and *Forget* (Step 7).
-* **PINs**: set or forget each person's spoken PIN (Step 6).
+* **Step by step** is the last fifty questions, newest first, each with
+  its steps hanging from its line: *Woken by Okay Nabu*, *Heard 0.8 s*,
+  *For owner*, *Agent 47 s*, *Spoken 0.4 s*, *Played*. The longer a step
+  took, the further it hangs. A red one is where it stopped. *Not
+  played* means Vaani answered but the puck never came for the sound:
+  that's the firewall (Step 5). A question still being worked on is on
+  top, *Agent working* or *Waiting for a yes*, until the puck says the
+  answer.
+* **Pucks** is each puck: where it listens, its wake word, who it knows
+  and which agent it asks, with its last questions as marks (green
+  answered, marigold nothing said, red went wrong). One that isn't
+  listening is also said at the top of the page, with the reason (*The
+  device is using plaintext protocol*, *not reached yet*).
+* **People** is each person: **Learn their voice** and **Forget**
+  (Step 7), and **Set a PIN** (Step 6).
 
 A question shows up the moment the puck wakes, and fills in as each
-step ends: *listening… → hearing… → agent working… → speaking… → puck
-fetching… → played*. The page checks every second while a question is
-going and every few seconds otherwise.
+step ends. The page checks every second while a question is going and
+every few seconds otherwise.
 
 In a terminal, `uv run vaani runs` lists the same questions, one line
 each.
@@ -335,7 +335,7 @@ each.
 ## Step 7 · Everyone in the house, each their own
 
 (With Sarathi: tick the people in **Settings → Vaani**, then press
-**Learn their voice** on Vaani's page. The commands below do the same.)
+**Learn their voice** under **People** on Vaani's page. The commands below do the same.)
 
 So far the puck answers as one person. To have it tell people apart,
 so each gets their own calendar and mail:
@@ -371,8 +371,8 @@ so each gets their own calendar and mail:
    ```
 
 4. **Each person teaches it their voice**, with `vaani serve` running.
-   On Vaani's page, **Setup → Voices**: pick *asha* and the puck, press
-   **Learn their voice**. Or in a terminal:
+   On Vaani's page, under **People**, press **Learn their voice** on
+   *asha*'s row (pick the puck first if she's told apart at more than one). Or in a terminal:
 
    ```
    uv run vaani voices enroll asha --at-puck kitchen

@@ -1,6 +1,6 @@
 """Vaani's own page: each puck, what it was last asked, whose voices it knows.
 
-    GET  /                       the page (static; it carries no data)
+    GET  /                       the page, and its few files (no data in them)
     GET  /api/state              status, the last questions, the pucks' people,
                                  the voices known, a voice being learned
     POST /api/voices/enroll      {"person", "puck"}: their next sentences there
@@ -81,7 +81,7 @@ def state(prints: Prints) -> dict:
                   "agents": dict(p.agents), "people": list(p.people)} for p in conf.pucks]
     except ConfigError:
         pucks = []
-    return {"status": status.report(), "runs": runs.read(30), "pucks": pucks,
+    return {"status": status.report(), "runs": runs.read(), "pucks": pucks,
             "pins": Pins(settings.path().parent / "pins").people(),
             "voices": [{"person": person, "samples": kept.get("samples")}
                        for person, kept in prints.known().items()],
@@ -142,6 +142,17 @@ def pin_act(what: str, body: dict) -> str:
             "one digit at a time.")
 
 
+#: The page's files, each by the address it is served at: nothing else in
+#: the folder is, and nothing is asked of anyone else.
+STATIC = {"/": ("index.html", "text/html; charset=utf-8"),
+          "/index.html": ("index.html", "text/html; charset=utf-8"),
+          "/house.css": ("house.css", "text/css; charset=utf-8"),
+          "/house.js": ("house.js", "text/javascript; charset=utf-8"),
+          "/favicon.svg": ("favicon.svg", "image/svg+xml"),
+          **{f"/fonts/{n}.woff2": (f"fonts/{n}.woff2", "font/woff2")
+             for n in ("mulish", "cormorant", "tiro-titles", "noto-hindi")}}
+
+
 def _static(name: str) -> bytes:
     return files("vaani").joinpath("static", name).read_bytes()
 
@@ -171,11 +182,12 @@ def _handler(server: PageServer):
         def log_message(self, *_args) -> None:
             pass
 
-        def _send(self, code: int, body: bytes, kind: str) -> None:
+        def _send(self, code: int, body: bytes, kind: str,
+                  keep: str = "no-store") -> None:
             self.send_response(code)
             self.send_header("Content-Type", kind)
             self.send_header("Content-Length", str(len(body)))
-            self.send_header("Cache-Control", "no-store")
+            self.send_header("Cache-Control", keep)
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Referrer-Policy", "no-referrer")
             self.end_headers()
@@ -194,10 +206,10 @@ def _handler(server: PageServer):
 
         def do_GET(self) -> None:  # noqa: N802 -- the stdlib's name
             path = urlparse(self.path).path
-            if path in ("/", "/index.html"):
-                return self._send(200, _static("index.html"), "text/html; charset=utf-8")
-            if path == "/favicon.svg":
-                return self._send(200, _static("favicon.svg"), "image/svg+xml")
+            if path in STATIC:
+                name, kind = STATIC[path]
+                return self._send(200, _static(name), kind,
+                                  "max-age=604800" if kind == "font/woff2" else "no-store")
             if path != "/api/state":
                 return self._json(404, {"detail": "not found"})
             if self._allowed():
