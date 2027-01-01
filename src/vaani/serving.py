@@ -37,7 +37,9 @@ from vaani.waiting import (
     yes_or_no,
 )
 from vaani.run import Said, asks_back
+from vaani.quick import HOW, Quick, called, length
 from vaani.satellite import Satellite
+from vaani.timers import Timer, Timers
 from vaani.voices import Prints
 
 log = logging.getLogger("vaani")
@@ -98,6 +100,8 @@ async def serve(conf: Config) -> int:
         if held.get(name) != problem:
             held[name] = problem
             write()
+        if not problem:
+            timers.back(name)
 
     write()
 
@@ -123,6 +127,8 @@ async def serve(conf: Config) -> int:
 
     async def answer(puck: Puck, text: str, wav: bytes, said: Said) -> str:
         words = await answer_now(puck, text, wav, said)
+        if words and not said.secret:
+            quick.remember(puck.name, said.person, words)
         # the rest is said by itself later: nothing to reply to until then
         said.later = words.rstrip().endswith(LATER)
         return words
@@ -155,6 +161,11 @@ async def serve(conf: Config) -> int:
         said.tell()                    # whose it is, on the page before the answer
         if asked.sample or asked.instead:
             return asked.sample or asked.instead
+        known = quick.answer(puck.name, asked.text, asked.person, reply=bool(said.follows))
+        if known is not None:
+            said.how, said.settled = HOW, not asks_back(known)
+            said.tell()
+            return known
         new = asking.starts_over(asked.text)
         job = asyncio.ensure_future(asyncio.to_thread(
             dvara.ask, "/new" if new else asked.text, person=asked.person,
@@ -325,6 +336,42 @@ async def serve(conf: Config) -> int:
                                                 asked=asked):
             log.warning("%s: couldn't say it at the puck: %s", puck.name, words[:80])
 
+    def sat_of(name: str) -> Satellite | None:
+        return next((s for s in satellites if s.puck.name == name), None)
+
+    def tell(what: str, timer: Timer) -> None:
+        sat = sat_of(timer.puck)
+        if sat is not None:
+            sat.timer(what, timer)
+
+    async def ring(timer: Timer) -> bool:
+        """A timer that ended, rung at its puck. Said in words first when
+        the ring alone wouldn't tell: it has a name, others are running,
+        it's late, or the puck has no ring of its own."""
+        sat = sat_of(timer.puck)
+        if sat is None or not sat.connected.is_set():
+            return False
+        late = -timer.left()
+        words = f"Your {called(timer)} is done."
+        if late > 60:
+            words = f"Your {called(timer)} ended {length(60 * round(late / 60))} ago."
+        told = False
+        if sat.run is None and (timer.name or late > 60 or not sat.rings
+                                or timers.at(timer.puck)):
+            try:
+                told = await sat.announce(await speak(words), words)
+            except speaking.SpeakingError as exc:
+                log.warning("%s: couldn't say a timer is done: %s", timer.puck, exc)
+        rung = sat.timer("finished", timer) or told
+        if rung:
+            log.info("%s: %s", timer.puck, words)
+            book.add({"puck": timer.puck, "woke_by": "a timer", "answer": words,
+                      "how": HOW, "ended": "announced"})
+        return rung
+
+    timers = Timers(tell, ring)
+    quick = Quick(timers)
+
     async def speak(words: str) -> str:
         wav = await asyncio.to_thread(speaking.speak, words, host=conf.speak_host,
                                       port=conf.speak_port, voice=conf.voice)
@@ -402,7 +449,7 @@ async def serve(conf: Config) -> int:
                              follow_up=lambda p=p: fresh(p)[1].follow_up, moved=moved)
                    for p in conf.pucks]
     try:
-        await asyncio.gather(freshen(), *(s.keep() for s in satellites))
+        await asyncio.gather(freshen(), timers.keep(), *(s.keep() for s in satellites))
     finally:
         clips.close()
         if page is not None:

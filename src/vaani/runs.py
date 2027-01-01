@@ -34,6 +34,8 @@ from vaani import status
 FORMAT = "vaani.runs.v1"
 FILE = "runs.json"
 KEEP = 50
+#: How a run answered with no model says so (quick.py).
+HERE = "answered here, no model"
 
 
 def path() -> Path:
@@ -85,6 +87,8 @@ class Book:
             out: dict[str, float] = {}
             for run in self._runs:
                 if run.get("puck") == puck and run.get("person") and run.get("heard"):
+                    if run.get("how") == HERE:
+                        continue             # never reached an agent: nothing to start over
                     if run.get("live") or run.get("started_over"):
                         out.pop(run["person"], None)
                     else:

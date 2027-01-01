@@ -56,6 +56,11 @@ voice: it hears what is said to the puck and says the answer.
 * **Listens again when it asks you something**, no wake word, and
   starts a conversation over on *"new conversation"* or after a quiet
   spell.
+* **Answers a few things itself, at once, with no model**: timers (*"set a
+  pasta timer for nine minutes"*, *"how long is left?"*, *"cancel all
+  timers"*), the time, the date, and *"say that again"*. The puck counts a
+  timer down on its ring and rings until you stop it. Only when that is
+  the whole of what you said; anything more goes to your agent.
 * **Puts your agent's questions to you at the puck**: a yes in your own
   voice, and your spoken PIN for buying, sending or acting on what a web
   page said. A long job is finished out loud when it's done.
@@ -69,7 +74,8 @@ ours (firmware 26.9.0). See [notes/01](notes/01-a-voice-for-the-house.md)
 and [notes/02](notes/02-whose-question.md); the page's conversations,
 [notes/03](notes/03-the-conversations-on-the-page.md); each person's
 own agent, [notes/04](notes/04-each-their-own-agent.md); the next
-question with no wake word, [notes/06](notes/06-the-next-question.md).
+question with no wake word, [notes/06](notes/06-the-next-question.md);
+what needs no model, [notes/08](notes/08-the-fast-lane.md).
 
 ## Install
 
@@ -290,6 +296,8 @@ src/vaani/
 ├── dvara.py      the words to the person's agent (POST /message, the puck as
 │                 its label, so a phone step says "Vaani: kitchen puck"), and what to
 │                 say back: the answer, plus one sentence when it kept something
+├── quick.py      the fast lane: timers, the time, the date, "say that again", no model (notes/08)
+├── timers.py     the timers, kept in a file so a restart loses none
 ├── voices.py     who is speaking: a print per person, a small model, sure or the house
 ├── asking.py     whose question it is, or a sample for a print made at the puck; "thanks, that's all" after an answer ends it; a reply in someone else's clear voice asked again of the asker (notes/06)
 ├── clips.py      answers kept a few minutes, served by name to the puck
@@ -311,7 +319,7 @@ src/vaani/
 ## Tests
 
 ```
-uv run pytest -q        # 94 passed
+uv run pytest -q        # 149 passed
 ```
 
 ## License

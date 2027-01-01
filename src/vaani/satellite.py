@@ -52,11 +52,14 @@ from aioesphomeapi import (
     APIConnectionError,
     EncryptionPlaintextAPIError,
     VoiceAssistantAudioSettings,
+    VoiceAssistantTimerEventType,
 )
+from aioesphomeapi.model import VoiceAssistantFeature
 
 from vaani import finding
 from vaani.config import ConfigError, Puck
 from vaani.run import Run, Said
+from vaani.timers import Timer
 
 log = logging.getLogger("vaani")
 
@@ -100,6 +103,8 @@ class Satellite:
         self.run: Run | None = None
         self._job: asyncio.Task | None = None
         self.connected = asyncio.Event()
+        #: the puck counts timers down and rings them itself
+        self.rings = False
         #: (person, when the puck will have finished saying it, whether the
         #: words asked something back) after an answer the puck listens
         #: after: a run starting soon after is that person's
@@ -189,6 +194,8 @@ class Satellite:
         client.subscribe_voice_assistant(handle_start=self._start, handle_stop=self._stop,
                                          handle_audio=self._audio)
         self.client = client
+        self.rings = bool(info.voice_assistant_feature_flags_compat(client.api_version)
+                          & VoiceAssistantFeature.TIMERS)
         self._look_at = None
         self.connected.set()
         await self.wake(self.puck.wake_word)
@@ -244,6 +251,22 @@ class Satellite:
             return False
         if listen_for and self.following and self.following[0] == listen_for:
             self.following = (listen_for, time.monotonic(), asked)  # said: it listens now
+        return True
+
+    def timer(self, what: str, timer: Timer) -> bool:
+        """The puck told of a timer: "started", "updated", "cancelled" or
+        "finished", which rings it. False when it can't be told."""
+        client = self.client
+        if client is None or not self.connected.is_set() or not self.rings:
+            return False
+        try:
+            client.send_voice_assistant_timer_event(
+                VoiceAssistantTimerEventType[f"VOICE_ASSISTANT_TIMER_{what.upper()}"],
+                timer.id, timer.name or None, timer.total, max(0, round(timer.left())),
+                what in ("started", "updated"))
+        except (APIConnectionError, OSError) as exc:
+            log.warning("%s: couldn't tell it of a timer: %s", self.puck.name, exc)
+            return False
         return True
 
     async def _start(self, conversation_id: str, flags: int,

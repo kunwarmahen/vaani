@@ -80,6 +80,9 @@ class Said:
     #: this answer is "I'll tell you here when it's done": the rest is said
     #: by itself later, and there is nothing to reply to until then
     later: bool = False
+    #: answered whole, with nothing to go on from ("Timer set for 10
+    #: minutes."): a puck that follows up doesn't listen after it
+    settled: bool = False
     #: this run is the puck listening after an answer that asked nothing:
     #: nothing heard ends it quietly, never "I couldn't make out any words"
     open_follow: bool = False
@@ -178,7 +181,7 @@ class Run:
             # here when it's done": it would hear only the room, and send that
             self.said.asked_back = asks_back(said)
             self.said.listens = ((self.said.asked_back or self.follow_up)
-                                 and not self.said.later)
+                                 and not self.said.later and not self.said.settled)
             self.said.tell()
             self.send(Ev.VOICE_ASSISTANT_INTENT_END,
                       {"continue_conversation": "1" if self.said.listens else "0"})

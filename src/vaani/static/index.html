@@ -407,6 +407,7 @@ function runSteps(r) {
   const reply = r.woke_by === "a reply";
   if (reply) step("listening again", true, "for the reply, no wake word");
   else if (r.woke_by === "said by itself") step("said by itself", true, "a long turn's end");
+  else if (r.woke_by === "a timer") step("a timer ended", true, "rung at the puck");
   else step("woken", true, r.woke_by ? `by ${r.woke_by}` : "");
   // no reply to a question back is fine: the person just didn't answer it
   if (r.ended === "silence" || r.ended === "stopped") step(reply ? "no reply" : "nothing said", reply);

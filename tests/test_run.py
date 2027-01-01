@@ -283,3 +283,15 @@ def test_a_quiet_conversation_is_started_over_once(tmp_path, monkeypatch):
     assert set(runs.Book().quiet("kitchen")) == {"asha"}
     book.add({"puck": "kitchen", "person": "mahen", "heard": "and now?"})
     assert set(book.quiet("kitchen")) == {"mahen"}         # a new question, a new clock
+
+
+def test_a_timer_set_is_not_listened_after_even_on_a_puck_that_follows_up():
+    """There is nothing to go on from, and it would hear only the room."""
+    async def set_(_text, _wav, said):
+        said.settled = True
+        return "Timer set for 10 minutes."
+
+    said, events, _ = drive(QUIET * 10 + tone(1.0) + QUIET * 40, answer=set_,
+                            follow_up=True)
+    assert said.listens is False
+    assert ("INTENT_END", {"continue_conversation": "0"}) in events
