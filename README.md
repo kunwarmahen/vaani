@@ -1,5 +1,7 @@
 # vaani — a voice puck that talks to your agents
 
+[![tests](https://github.com/kunwarmahen/vaani/actions/workflows/tests.yml/badge.svg)](https://github.com/kunwarmahen/vaani/actions/workflows/tests.yml)
+
 "Okay Nabu, what's on my calendar tomorrow?"
 "Okay Nabu, did the bank write back?" … "Want me to reply?" "Yes, go ahead."
 
