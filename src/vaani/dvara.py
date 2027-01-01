@@ -66,6 +66,13 @@ def asks(person: str, *, url: str, token: str) -> list[dict]:
                  10.0).get("asks", [])
 
 
+def reading(name: str, *, person: str, url: str, token: str) -> dict:
+    """The last value of one of Prahari's shared readings, as ``person``
+    may see it: nothing is read again, no model is asked."""
+    return _call(url, token, "/reading?" + urllib.parse.urlencode(
+        {"actor": person, "name": name}), None, 5.0)
+
+
 def answer(ask_id: str, approve: bool, *, person: str, url: str, token: str,
            for_turn: bool = False) -> bool:
     """A waiting question answered as ``person``; False when it no longer

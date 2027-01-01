@@ -8,7 +8,7 @@ right answer and need nobody to think:
     how long is left?                   add five minutes to the timer
     cancel the pasta timer              cancel all timers
     what time is it?                    what's the date?
-    say that again
+    say that again                      what's the temperature outside?
 
 ONLY THE WHOLE OF WHAT WAS SAID. Each pattern covers the sentence from
 its first word to its last, and the length must be one it can read.
@@ -16,6 +16,11 @@ its first word to its last, and the length must be one it can read.
 in Tokyo" matches nothing here, and goes to the agent as before. A miss
 costs the usual wait; a wrong match would do half of what was asked and
 say it was done.
+
+THE TEMPERATURE IS PRAHARI'S LAST READING. It keeps one up to date for
+the house's watches, so the last is a moment away where a new one takes
+seconds, and how old it is is said. No reading, or one too old to mean
+anything: the agent's question after all.
 
 WHAT WAS HEARD IS SAID BACK. Fifteen and fifty sound alike through
 Whisper, so a timer is confirmed by its length.
@@ -38,6 +43,11 @@ WANTED_WITHIN = 60.0
 #: How long "say that again" says it again. Later, whoever is in the room
 #: may not be who it was said to.
 AGAIN_WITHIN = 300.0
+#: Prahari's reading for outside, by the name its template gives it.
+OUTSIDE = "outside-temp"
+#: A reading this new is "now"; one older than STALE answers nothing.
+RECENT = 15 * 60
+STALE = 2 * 3600
 #: The longest timer: past a day it is a schedule, and the agent's.
 LONGEST = 24 * 3600
 
@@ -85,6 +95,10 @@ _TIME = re.compile(r"^(?:what time is it|what(?:'s| is) the time|tell me the tim
 _DATE = re.compile(r"^(?:what(?:'s| is) (?:the date|today's date|the date today|today)"
                    r"|what (?:day|date) is it|what day is (?:today|it today)"
                    r"|tell me (?:the date|today's date))(?: today)?$")
+_OUTSIDE = re.compile(r"^(?:tell me )?(?:what(?:'s| is) )?"
+                      r"(?:the temperature (?:like )?(?:outside|outdoors)"
+                      r"|(?:the )?(?:outside|outdoor) temperature"
+                      r"|how (?:cold|hot|warm|cool) is it (?:outside|outdoors|out there|out))$")
 _AGAIN = re.compile(r"^(?:say (?:that|it) again|repeat (?:that|it)|what did you (?:just )?say"
                     r"|come again|pardon(?: me)?|(?:sorry )?what was that)$")
 
@@ -95,6 +109,28 @@ def plain(text: str) -> str:
     words = re.sub(r"(?<!\d)[.]|[.](?!\d)|[^\w' .]", " ", words)
     words = " ".join(words.split())
     return _AFTER.sub("", _BEFORE.sub("", words))
+
+
+def asks_outside(text: str) -> bool:
+    """"What's the temperature outside?" Inside, tomorrow, or in another
+    town is the agent's."""
+    return bool(_OUTSIDE.match(plain(text)))
+
+
+def outside(card: dict, now: float | None = None) -> str | None:
+    """The reading said aloud, or None when it has none worth saying."""
+    try:
+        degrees = round(float(card.get("value") or ""))
+        read = datetime.fromisoformat(str(card.get("read_at"))).timestamp()
+    except (ValueError, OverflowError):
+        return None
+    old = (time.time() if now is None else now) - read
+    if card.get("state") != "active" or old > STALE:
+        return None
+    said = f"{'minus ' if degrees < 0 else ''}{abs(degrees)} degree{'s' * (abs(degrees) != 1)}"
+    if old < RECENT:
+        return f"It's {said} outside."
+    return f"It was {said} outside {length(60 * round(old / 60))} ago."
 
 
 def _number(words: list[str]) -> float | None:

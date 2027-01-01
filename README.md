@@ -58,7 +58,8 @@ voice: it hears what is said to the puck and says the answer.
   spell.
 * **Answers a few things itself, at once, with no model**: timers (*"set a
   pasta timer for nine minutes"*, *"how long is left?"*, *"cancel all
-  timers"*), the time, the date, and *"say that again"*. The puck counts a
+  timers"*), the time, the date, *"say that again"*, and *"what's the
+  temperature outside?"* (Prahari's last reading). The puck counts a
   timer down on its ring and rings until you stop it. Only when that is
   the whole of what you said; anything more goes to your agent.
 * **Puts your agent's questions to you at the puck**: a yes in your own
@@ -296,7 +297,8 @@ src/vaani/
 ├── dvara.py      the words to the person's agent (POST /message, the puck as
 │                 its label, so a phone step says "Vaani: kitchen puck"), and what to
 │                 say back: the answer, plus one sentence when it kept something
-├── quick.py      the fast lane: timers, the time, the date, "say that again", no model (notes/08)
+├── quick.py      the fast lane: timers, the time, the date, "say that again", the
+│                 temperature outside, no model (notes/08)
 ├── timers.py     the timers, kept in a file so a restart loses none
 ├── voices.py     who is speaking: a print per person, a small model, sure or the house
 ├── asking.py     whose question it is, or a sample for a print made at the puck; "thanks, that's all" after an answer ends it; a reply in someone else's clear voice asked again of the asker (notes/06)
@@ -319,7 +321,7 @@ src/vaani/
 ## Tests
 
 ```
-uv run pytest -q        # 149 passed
+uv run pytest -q        # 150 passed
 ```
 
 ## License

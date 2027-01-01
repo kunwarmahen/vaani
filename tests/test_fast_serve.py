@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import asyncio
 import time
+from datetime import UTC, datetime
 
 from vaani import serving
 from vaani.config import Config, Puck
@@ -30,6 +31,14 @@ def test_a_timer_never_reaches_dvara_and_rings_at_the_puck(tmp_path, monkeypatch
     monkeypatch.setattr(serving.speaking, "speak", lambda words, **_k: spoke.append(words) or b"")
     monkeypatch.setattr(serving.flac, "from_wav", lambda wav: wav)
     done = {}
+    readings = {"outside-temp": {"value": "28.6", "state": "active",
+                                 "read_at": datetime.now(UTC).isoformat()}}
+
+    def reading(name, *, person, **_k):
+        if name not in readings or person != "owner":
+            raise serving.dvara.DvaraError("Dvara said no: no such reading")
+        return readings[name]
+    monkeypatch.setattr(serving.dvara, "reading", reading)
 
     class Sat:
         def __init__(self, puck, *, answer, told, **_rest):
@@ -57,6 +66,10 @@ def test_a_timer_never_reaches_dvara_and_rings_at_the_puck(tmp_path, monkeypatch
             done["asked"] = await self.answer(self.puck, "What's the weather?", b"", said)
             done["asked settled"] = said.settled
             done["again"] = await self.answer(self.puck, "Say that again.", b"", Said())
+            done["out"] = await self.answer(self.puck, "How cold is it outside?", b"", Said())
+            readings.clear()
+            done["no reading"] = await self.answer(self.puck, "How cold is it outside?", b"",
+                                                   Said())
             raise asyncio.CancelledError
 
     monkeypatch.setattr(serving, "Satellite", Sat)
@@ -66,7 +79,8 @@ def test_a_timer_never_reaches_dvara_and_rings_at_the_puck(tmp_path, monkeypatch
         pass
     assert done == {"set": "Egg timer set for 1 second.", "settled": True,
                     "how": "answered here, no model", "asked": "Sunny.",
-                    "asked settled": False, "again": "Sunny."}
-    assert asked == ["What's the weather?"]
+                    "asked settled": False, "again": "Sunny.",
+                    "out": "It's 29 degrees outside.", "no reading": "Sunny."}
+    assert asked == ["What's the weather?", "How cold is it outside?"]
     assert events == [("started", "egg"), ("finished", "egg")]
     assert spoke == ["Your egg timer is done."]

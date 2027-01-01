@@ -160,6 +160,27 @@ it heard and what it answered:
 The whole answer is also in Dvara's record of what each message did
 (`dvara runs`), marked as come by *vaani*.
 
+**What the puck answers itself.** A few things need no agent, and come
+back in about a second:
+
+* *"Set a timer for ten minutes"*, *"set a nine minute pasta timer"*. It
+  says the length back; listen for it. The ring counts down, and the puck
+  rings until you press its button or say *"stop"*.
+* *"How long is left?"*, *"add five minutes to the timer"*, *"cancel the
+  pasta timer"*, *"cancel all timers"*.
+* *"What time is it?"*, *"what's the date?"*
+* *"Say that again"*, within five minutes of the answer.
+* *"What's the temperature outside?"*, when Prahari keeps a reading
+  called `outside-temp` (`prahari indriya install outside-temp --input
+  latitude=… --input longitude=… --as <you in Dvara>
+  --runner dvara`). Without one, your
+  agent finds out as before.
+
+Say it on its own. *"Set a timer for ten minutes and turn off the oven"*
+goes to your agent, which doesn't know about these timers. They outlast a
+restart of Vaani. English only. Reminders (*"remind me at seven"*) are
+your agent's, and reach your phone.
+
 **When your agent needs your yes.** Some things an agent does need
 your say-so first: opening a browser, sending something, spending. At
 the puck, it asks you: *"Your agent wants to open google.com. Shall I go
@@ -259,6 +280,8 @@ conversation with Ravi"* is a question like any other.
 | *"Sorry, I couldn't make out any words."* | Whisper heard nothing, or isn't running | `vaani hear q.wav` |
 | Vaani's page shows your English written in another script (Urdu, Telugu…), and the answer comes back in it | Whisper was left to guess the language | set the puck's language: **Language it hears** in Sarathi's Settings → Vaani, or `vaani puck kitchen --language en` |
 | The ring finishes but no sound | The puck can't reach port 8799 | no `answer fetched by …` line in the log: the `ufw` line in Step 5; `[serve] address` if this computer has several |
+| *"There's no timer running"*, but you set one | you set it at another puck, or asked your agent for it | ask at that puck; each keeps its own |
+| *"What's the temperature outside?"* still takes a minute | there is no `outside-temp` reading you may see, it's paused, or it's over two hours old | `prahari indriya list --as <you>` |
 | `… can be read by others; chmod 600 …` | The key file is open to others | run the `chmod` it shows |
 | `/dev/ttyACM0 can't be opened` (backup) | you may not open the puck's USB port | the two `sudo` lines in Step 2 |
 | The log says *it had no key … gave it a new one* | You deleted the puck from Home Assistant, which wipes its key | nothing: Vaani gave it a new one. The key in your backup's `api-key.txt` is now the old one |

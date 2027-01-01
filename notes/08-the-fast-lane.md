@@ -2,7 +2,8 @@
 
 Every question to the puck took the agent 35 to 60 seconds, whatever it
 was. "New conversation" took none, because Vaani answers that itself. So
-now do timers, the time, the date and "say that again" (`quick.py`).
+now do timers, the time, the date, "say that again" and the temperature
+outside (`quick.py`).
 
 **ONLY THE WHOLE OF WHAT WAS SAID.** "Set a timer for ten minutes" is a
 timer. "Set a timer for ten minutes and turn off the oven" is not: a fast
@@ -24,6 +25,19 @@ after "Timer set", with nothing to follow. It doesn't.
 
 **"SAY THAT AGAIN" IS FOR FIVE MINUTES, AND FOR THE SAME PERSON.** An
 answer may be somebody's mail.
+
+**THE TEMPERATURE IS THE LAST READING, WITH ITS AGE.** "What is the
+temperature outside?" took over a minute. Prahari already keeps
+`outside-temp` up to date for the house's watches, and its last value
+comes back in a third of a second; a new one takes seven. So the puck
+says the last: "It's 29 degrees outside", or, when it's older than
+fifteen minutes, "It was 29 degrees outside 40 minutes ago." With no
+reading by that name, a paused one, or one over two hours old, the
+question goes to the agent.
+
+**ASKED THROUGH DVARA** (`GET /reading`), as the person asking. Prahari's
+own key would let a puck make and delete watches. Dvara's answer leaves
+out what the reading looks at: a weather address is where the house is.
 
 ## What it doesn't do
 

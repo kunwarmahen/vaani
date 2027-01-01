@@ -37,7 +37,7 @@ from vaani.waiting import (
     yes_or_no,
 )
 from vaani.run import Said, asks_back
-from vaani.quick import HOW, Quick, called, length
+from vaani.quick import HOW, OUTSIDE, Quick, asks_outside, called, length, outside
 from vaani.satellite import Satellite
 from vaani.timers import Timer, Timers
 from vaani.voices import Prints
@@ -162,6 +162,13 @@ async def serve(conf: Config) -> int:
         if asked.sample or asked.instead:
             return asked.sample or asked.instead
         known = quick.answer(puck.name, asked.text, asked.person, reply=bool(said.follows))
+        if known is None and asks_outside(asked.text):
+            try:
+                known = outside(await asyncio.to_thread(
+                    dvara.reading, OUTSIDE, person=asked.person, url=conf.dvara_url,
+                    token=token))
+            except dvara.DvaraError as exc:    # the agent can still find out
+                log.info("%s: no reading for outside: %s", puck.name, exc)
         if known is not None:
             said.how, said.settled = HOW, not asks_back(known)
             said.tell()

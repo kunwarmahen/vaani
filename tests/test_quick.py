@@ -15,7 +15,7 @@ from datetime import datetime
 import pytest
 
 from vaani import timers as kept
-from vaani.quick import HOW_LONG, Quick, length, plain, seconds
+from vaani.quick import HOW_LONG, Quick, asks_outside, length, outside, plain, seconds
 from vaani.timers import Timers
 
 
@@ -77,7 +77,6 @@ def test_a_timer_is_set_and_its_length_said_back(quick, told, said, long, name):
     "what time is it in Tokyo",
     "what time is my dentist appointment",
     "what day is it on the 14th",
-    "what is the temperature outside?",
     "stop",
     "say that again",                    # nothing was said yet
     "set a timer for 3 days",
@@ -218,3 +217,27 @@ def test_the_puck_is_told_and_rung_over_its_own_timer_events(told):
     timer = asyncio.run(go())
     assert sent == [(Ev.VOICE_ASSISTANT_TIMER_STARTED, timer.id, "tea", 600, 600, True),
                     (Ev.VOICE_ASSISTANT_TIMER_FINISHED, timer.id, "tea", 600, 600, False)]
+
+
+def test_only_the_temperature_outside_now_is_answered_here():
+    for said in ("What is the temperature outside?", "What's the temperature outside right now?",
+                 "the outside temperature", "How cold is it outside?", "how hot is it out there"):
+        assert asks_outside(said), said
+    for said in ("What's the temperature?", "what's the temperature inside",
+                 "what's the temperature outside tomorrow", "how cold is it in Detroit",
+                 "what's the temperature outside in Detroit", "how cold will it get outside",
+                 "turn off the fan when the temperature outside is below 45"):
+        assert not asks_outside(said), said
+
+
+def test_a_reading_says_how_old_it_is_and_a_stale_or_broken_one_says_nothing():
+    def card(value="28.6", state="active"):
+        return {"value": value, "read_at": "2027-01-01T13:00:00+00:00", "state": state}
+    at = datetime.fromisoformat("2027-01-01T13:00:00+00:00").timestamp()
+    assert outside(card(), at + 60) == "It's 29 degrees outside."
+    assert outside(card("-0.8"), at + 60) == "It's minus 1 degree outside."
+    assert outside(card("0.2"), at) == "It's 0 degrees outside."
+    assert outside(card(), at + 2400) == "It was 29 degrees outside 40 minutes ago."
+    assert outside(card(), at + 7300) is None
+    assert outside(card(state="paused"), at) is None
+    assert outside(card("rain"), at) is None and outside({}, at) is None
